@@ -1,0 +1,130 @@
+﻿body {
+    margin: 0;
+    background: #f4f6f9;
+    font-family: Poppins, sans-serif;
+}
+
+/* ================= MOBILE MENU BUTTON ================= */
+.mobile-menu-btn {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 2000;
+    background: #ff7f00;
+    color: #fff;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 22px;
+    display: none;
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 80px;
+    height: 100vh;
+    background: #d97600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 20px;
+    transition: all 0.3s ease;
+    z-index: 1500;
+}
+
+    .sidebar:hover {
+        width: 240px;
+        align-items: flex-start;
+        padding-left: 20px;
+    }
+
+    .sidebar .logo {
+        width: 55px;
+        background: #fff;
+        border-radius: 10px;
+        margin-bottom: 25px;
+    }
+
+    .sidebar .nav {
+        width: 100%;
+    }
+
+        .sidebar .nav a {
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+        }
+
+            .sidebar .nav a i {
+                font-size: 1.4rem;
+            }
+
+            .sidebar .nav a span {
+                opacity: 0;
+                transition: 0.3s;
+            }
+
+    .sidebar:hover .nav a span {
+        opacity: 1;
+    }
+
+    .sidebar .nav a.active,
+    .sidebar .nav a:hover {
+        background: #ffb74d;
+    }
+
+/* ================= MAIN ================= */
+.main {
+    margin-left: 80px;
+    padding: 30px;
+    transition: 0.3s;
+}
+
+.sidebar:hover ~ .main {
+    margin-left: 240px;
+}
+
+/* ================= CARDS ================= */
+.profile-card,
+.job-card {
+    background: #fff;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+/* ================= MOBILE ================= */
+@media (max-width: 768px) {
+
+    .mobile-menu-btn {
+        display: block;
+    }
+
+    .sidebar {
+        width: 240px;
+        left: -240px;
+        align-items: flex-start;
+        padding-left: 20px;
+    }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar .nav a span {
+            opacity: 1;
+        }
+
+    .main {
+        margin-left: 0;
+        padding: 20px 15px;
+    }
+}

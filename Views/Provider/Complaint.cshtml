@@ -1,0 +1,272 @@
+﻿@model List<ServiceGo.Models.Message>
+@{
+    Layout = null;
+    var chatsList = ViewBag.Chats as IEnumerable<dynamic> ?? new List<dynamic>();
+    var activeProviderId = ViewBag.ActiveProviderId as string;
+    var activeProviderName = ViewBag.ActiveProviderName as string ?? "Select a chat";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ServiceGo - Messages</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link rel="icon" href="@Url.Content("~/images/Logo.png")" type="image/x-icon" />
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f2f2f2;
+            margin: 0;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Mobile Header Match */
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 60px;
+            background-color: #ffffff;
+            z-index: 101;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+            .mobile-header img {
+                height: 40px;
+                width: 40px;
+                object-fit: contain;
+                cursor: pointer;
+            }
+
+            .mobile-header .profile-thumb {
+                border-radius: 50%;
+                border: 2px solid #d97600;
+            }
+
+        /* Sidebar Match */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 100vh;
+            background-color: #d97600;
+            transition: width 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 100;
+        }
+
+            .sidebar:hover {
+                width: 240px;
+            }
+
+            .sidebar img.logo {
+                width: 60px;
+                height: 60px;
+                margin: 20px 0;
+                background: #fff;
+                border-radius: 10%;
+                cursor: pointer;
+            }
+
+            .sidebar .nav {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+                .sidebar .nav a {
+                    display: flex;
+                    align-items: center;
+                    color: #fff;
+                    padding: 12px 20px;
+                    text-decoration: none;
+                    border-radius: 10px;
+                    width: 90%;
+                    margin-bottom: 5px;
+                }
+
+                    .sidebar .nav a i {
+                        font-size: 1.4rem;
+                        margin-right: 15px;
+                    }
+
+                .sidebar .nav span {
+                    opacity: 0;
+                    white-space: nowrap;
+                    transition: 0.2s;
+                }
+
+            .sidebar:hover .nav span {
+                opacity: 1;
+            }
+
+            .sidebar .nav a.active {
+                background-color: #ffb74d !important;
+                font-weight: 600;
+            }
+
+        /* Main Content */
+        .main {
+            margin-left: 80px;
+            width: calc(100vw - 80px);
+            height: 100vh;
+            display: flex;
+            transition: 0.3s;
+        }
+
+        .chat-list {
+            width: 300px;
+            border-right: 1px solid #ddd;
+            background: #fff;
+            overflow-y: auto;
+        }
+
+        .chat-window {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+        }
+
+        /* Voice Button Styling */
+        #voiceBtn {
+            border: none;
+            background: none;
+            font-size: 1.5rem;
+            color: #d97600;
+            padding: 0 10px;
+            cursor: pointer;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar
+
+        {
+            display: none !important;
+        }
+
+        .mobile-header {
+            display: flex;
+        }
+
+        .main {
+            margin-left: 0 !important;
+            width: 100vw !important;
+            margin-top: 60px;
+            height: calc(100vh - 60px);
+        }
+
+        .chat-list {
+            width: 100% !important;
+            display: block !important;
+        }
+
+        .chat-window {
+            display: none;
+            position: absolute;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 102;
+        }
+
+        .main.chat-open .chat-list {
+            display: none !important;
+        }
+
+        .main.chat-open .chat-window {
+            display: flex !important;
+        }
+
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <img src="@Url.Content("~/images/Logo.png")" onclick="window.location.href='@Url.Action("Dashboard", "Provider")'">
+        <div class="dropdown">
+            <img src="@Url.Content("~/images/Profile icon.png")" class="profile-thumb dropdown-toggle" data-bs-toggle="dropdown">
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li><a class="dropdown-item" href="@Url.Action("Dashboard", "Provider")">Dashboard</a></li>
+                <li><a class="dropdown-item active" href="@Url.Action("Messages", "Provider")">Messages</a></li>
+                <li><a class="dropdown-item" href="@Url.Action("Logout", "Provider")">Logout</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <img src="@Url.Content("~/images/Logo.png")" class="logo" onclick="window.location.href='@Url.Action("Dashboard", "Provider")'">
+        <div class="nav">
+            <a href="@Url.Action("Dashboard", "Provider")"><i class="bi bi-house-door"></i><span>Dashboard</span></a>
+            <a href="@Url.Action("Messages", "Provider")" class="active"><i class="bi bi-chat-dots"></i><span>Messages</span></a>
+            <a href="@Url.Action("Logout", "Provider")"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>
+        </div>
+    </div>
+
+    <div class="main" id="mainArea">
+        <div class="chat-list" id="chatList">
+            <!-- List logic here -->
+        </div>
+        <div class="chat-window">
+            <div class="p-3 border-bottom d-flex align-items-center">
+                <button class="btn d-md-none" onclick="document.getElementById('mainArea').classList.remove('chat-open')"><i class="bi bi-arrow-left"></i></button>
+                <h5 class="mb-0 ms-2">@activeProviderName</h5>
+            </div>
+            <div id="messages" class="flex-grow-1 p-3" style="overflow-y:auto;"></div>
+            <div class="p-3 border-top d-flex">
+                <input type="text" id="chatInput" class="form-control" placeholder="Type message...">
+                <button id="voiceBtn"><i class="bi bi-mic-fill"></i></button>
+                <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Voice Button Logic Fixed
+        const voiceBtn = document.getElementById('voiceBtn');
+        const input = document.getElementById('chatInput');
+
+        if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+
+            voiceBtn.addEventListener('click', (e) => {
+                e.preventDefault(); // Yeh zaroori hai
+                recognition.start();
+                voiceBtn.style.color = 'red';
+            });
+
+            recognition.onresult = (event) => {
+                input.value += event.results[0][0].transcript;
+                voiceBtn.style.color = '#d97600';
+            };
+
+            recognition.onerror = () => voiceBtn.style.color = '#d97600';
+        } else {
+            voiceBtn.style.display = 'none';
+        }
+
+        function sendMessage() {
+            // Aapka existing send logic yahan aayega
+        }
+    </script>
+</body>
+</html>

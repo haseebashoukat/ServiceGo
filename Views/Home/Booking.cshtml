@@ -1,0 +1,460 @@
+﻿@model ServiceGo.Models.Booking
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book the Service - ServiceGo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS for Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f2f2f2;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 0;
+        }
+
+        .booking-card {
+            background: #fff;
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 850px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        h3 {
+            color: #f0ad4e;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 1.6rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+            .form-group label {
+                font-weight: 600 !important;
+                display: block;
+                margin-bottom: 6px;
+                color: #333;
+                font-size: 0.9rem;
+            }
+
+        .form-control, .form-select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            background: #fff;
+        }
+
+        .btn-gps {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-search-map {
+            background-color: #0dcaf0;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .map-wrapper {
+            margin-top: 12px;
+            display: none;
+        }
+
+        .map-box {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #ced4da;
+            margin-bottom: 15px;
+            background: #fff;
+            height: 260px;
+        }
+
+        .map-title {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-bottom: 1px solid #ced4da;
+            color: #555;
+        }
+
+        .info-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #856404;
+            margin-top: 8px;
+        }
+
+        .summary-card {
+            background-color: #fffcf7;
+            border: 1px dashed #f0ad4e;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .btn-request {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            background: linear-gradient(180deg,#f0ad4e,#e39e3e);
+            color: #fff;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-top: 15px;
+        }
+
+        .logo {
+            width: 90px;
+            display: block;
+            margin: 0 auto 15px auto;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="booking-card">
+        <img src="@Url.Content("~/images/Logo.png")" class="logo" onclick="window.location.href='@Url.Action("Index", "Home")'" />
+        <h3 class="text-center mb-4">Book Your Service</h3>
+
+        <form id="bookingForm" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="CustomerID" value="@(Context.Session.GetString("UserCode") ?? "Guest")">
+            <input type="hidden" name="ProviderId" value="@ViewBag.ProviderId">
+
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <label>Customer Name</label>
+                    <input type="text" name="CustomerName" class="form-control" placeholder="e.g. Sara Khan" required>
+                </div>
+                <div class="col-md-4 form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="CustomerPhone" class="form-control" placeholder="03123456789" required>
+                </div>
+                <div class="col-md-4 form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="CustomerEmail" class="form-control" placeholder="abc@example.com" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Select Service</label>
+                <select name="ServiceName" class="form-select" required>
+                    <option value="">-- Choose a Service --</option>
+                    @if (ViewBag.ProviderServices != null)
+                    {
+                        foreach (var s in ViewBag.ProviderServices)
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Service Type</label>
+                <select class="form-select" id="serviceTypeInput" name="ServiceType" onchange="toggleServiceFields()" required>
+                    <option value="">-- Choose Service Type --</option>
+                    @if (ViewBag.ProviderServiceTypes != null)
+                    {
+                        foreach (var st in ViewBag.ProviderServiceTypes)
+                        {
+                            <option value="@st">@st</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="form-group" id="addressArea">
+                <label id="addressLabel">Your House Complete Address</label>
+                <div class="input-group">
+                    <input type="text" id="addressInput" name="Address" class="form-control" placeholder="e.g. House 12, Street 3, Model Town, Rawalpindi" required>
+                    <button type="button" class="btn-search-map" onclick="searchAddressOnMap()"><i class="bi bi-search"></i> Search Pin</button>
+                </div>
+                <small class="text-muted">Address likh kar 'Search Pin' dabayein ya map par pin ko drag karein.</small>
+
+                <div id="shopTargetAddress" class="info-box d-none mt-2"><i class="bi bi-geo-alt-fill text-danger"></i> <strong>Shop Location:</strong> <span id="shopAddressText">@ViewBag.ShopAddress</span></div>
+                <div id="homeTargetAddress" class="info-box d-none mt-2"><i class="bi bi-house-door-fill text-warning"></i> <strong>Provider Home Base:</strong> <span id="homeAddressText">@ViewBag.HomeAddress</span></div>
+            </div>
+
+            <div class="form-group">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="m-0" id="coordsLabel">Your Selected Coordinates (Draggable Pin)</label>
+                    <button type="button" class="btn-gps" onclick="getLocation()"><i class="bi bi-crosshair"></i> Auto GPS</button>
+                </div>
+                <input type="text" id="locationText" name="Coordinates" class="form-control" placeholder="Coordinates will appear here" readonly required>
+
+                <div id="mapContainer" class="map-wrapper">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="map-box">
+                                <div class="map-title"><i class="bi bi-person-fill text-primary"></i> Your Location (Drag Pin)</div>
+                                <div id="customerMap" style="height: 220px; width: 100%;"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="map-box">
+                                <div class="map-title"><i class="bi bi-shop text-danger"></i> Provider Location</div>
+                                <div id="providerMap" style="height: 220px; width: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group"><label>Select Date</label><input type="date" id="dateInput" name="BookingDate" class="form-control" required></div>
+                <div class="col-md-6 form-group"><label>Select Time</label><input type="time" id="timeInput" name="BookingTime" class="form-control" required></div>
+            </div>
+
+            <div class="form-group">
+                <label>Problem / Details <small class="text-muted"></small></label>
+                <textarea name="ProblemDetails" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Upload Problem Image (Optional)</label>
+                <input type="file" name="ProblemImage" class="form-control" accept="image/*">
+            </div>
+
+            <div class="summary-card">
+                <h5 style="color:#d97600; font-size:1rem; font-weight:700; margin-bottom:15px; text-transform:uppercase;"><i class="bi bi-calculator-fill"></i> Fare Breakdown (Affordable Rates)</h5>
+                <div class="row">
+                    <div class="col-md-4 form-group mb-2"><label>Distance (KM)</label><input type="text" id="distance" name="Distance" class="form-control" readonly></div>
+                    <div class="col-md-4 form-group mb-2"><label>Visit Charges</label><input type="text" id="visitCharge" name="VisitCharges" class="form-control" readonly></div>
+                    <div class="col-md-4 form-group mb-0"><label>Platform Commission (5%)</label><input type="text" id="commission" name="PlatformCommission" class="form-control" readonly></div>
+                </div>
+            </div>
+            <button type="submit" class="btn-request">🚀 Request Service Booking</button>
+        </form>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let shopLat = parseFloat('@ViewBag.ShopLat') || 33.6844;
+        let shopLng = parseFloat('@ViewBag.ShopLng') || 73.0479;
+        let homeLat = parseFloat('@ViewBag.HomeLat') || 33.6844;
+        let homeLng = parseFloat('@ViewBag.HomeLng') || 73.0479;
+
+        let lastUserLat = 33.6844;
+        let lastUserLng = 73.0479;
+        let customerMap, providerMap, customerMarker, providerMarker;
+        let mapInitialized = false;
+
+        document.getElementById('dateInput').min = new Date().toISOString().split('T')[0];
+
+        function initMaps(lat, lng) {
+            if (!mapInitialized) {
+                document.getElementById("mapContainer").style.display = "block";
+
+                // Customer Interactive Map with Draggable Pin
+                customerMap = L.map('customerMap').setView([lat, lng], 14);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(customerMap);
+
+                customerMarker = L.marker([lat, lng], { draggable: true }).addTo(customerMap);
+
+                customerMarker.on('dragend', function (e) {
+                    let pos = customerMarker.getLatLng();
+                    updateUserCoordinates(pos.lat, pos.lng);
+                });
+
+                customerMap.on('click', function (e) {
+                    customerMarker.setLatLng(e.latlng);
+                    updateUserCoordinates(e.latlng.lat, e.latlng.lng);
+                });
+
+                // Provider Fixed Map
+                providerMap = L.map('providerMap').setView([shopLat, shopLng], 14);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(providerMap);
+                providerMarker = L.marker([shopLat, shopLng]).addTo(providerMap);
+
+                mapInitialized = true;
+            } else {
+                customerMap.setView([lat, lng], 14);
+                customerMarker.setLatLng([lat, lng]);
+            }
+            updateUserCoordinates(lat, lng);
+        }
+
+        function updateUserCoordinates(lat, lng) {
+            lastUserLat = lat;
+            lastUserLng = lng;
+            document.getElementById("locationText").value = lat.toFixed(4) + ", " + lng.toFixed(4);
+            updateCalculations();
+        }
+
+        // Address Search (Nominatim Geocoder API)
+        function searchAddressOnMap() {
+            let query = document.getElementById("addressInput").value;
+            if(!query) {
+                alert("Pehle address type karein!");
+                return;
+            }
+
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        let lat = parseFloat(data[0].lat);
+                        let lon = parseFloat(data[0].lon);
+
+                        if (!mapInitialized) {
+                            initMaps(lat, lon);
+                        } else {
+                            customerMap.setView([lat, lon], 15);
+                            customerMarker.setLatLng([lat, lon]);
+                            updateUserCoordinates(lat, lon);
+                        }
+                    } else {
+                        alert("Address map par nahi mila. Mazeed behtar address likhein ya pin khud drag karein.");
+                    }
+                })
+                .catch(err => console.error(err));
+        }
+
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    let lat = pos.coords.latitude;
+                    let lng = pos.coords.longitude;
+                    if (!mapInitialized) {
+                        initMaps(lat, lng);
+                    } else {
+                        customerMap.setView([lat, lng], 15);
+                        customerMarker.setLatLng([lat, lng]);
+                        updateUserCoordinates(lat, lng);
+                    }
+                }, () => {
+                    alert("GPS location access denied.");
+                });
+            }
+        }
+
+        function toggleServiceFields() {
+            let type = document.getElementById("serviceTypeInput").value;
+            let targetLat = (type === "Shop Service") ? shopLat : homeLat;
+            let targetLng = (type === "Shop Service") ? shopLng : homeLng;
+
+            if (providerMap && providerMarker) {
+                providerMap.setView([targetLat, targetLng], 14);
+                providerMarker.setLatLng([targetLat, targetLng]);
+            }
+
+            // Service type ke mutabiq exact address box show aur hide ho ga
+            if(type === "Shop Service") {
+                document.getElementById("shopTargetAddress").classList.remove("d-none");
+                document.getElementById("homeTargetAddress").classList.add("d-none");
+            } else if(type === "Home Service") {
+                document.getElementById("shopTargetAddress").classList.add("d-none");
+                document.getElementById("homeTargetAddress").classList.remove("d-none");
+            } else {
+                document.getElementById("shopTargetAddress").classList.add("d-none");
+                document.getElementById("homeTargetAddress").classList.add("d-none");
+            }
+
+            if(!mapInitialized) {
+                initMaps(lastUserLat, lastUserLng);
+            }
+            updateCalculations();
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            let R = 6371;
+            let dLat = (lat2-lat1)*Math.PI/180;
+            let dLon = (lon2-lon1)*Math.PI/180;
+            let a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+            return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+        }
+
+        function updateCalculations() {
+            let type = document.getElementById("serviceTypeInput").value;
+            let targetLat = (type === "Shop Service") ? shopLat : homeLat;
+            let targetLng = (type === "Shop Service") ? shopLng : homeLng;
+
+            let dist = calculateDistance(lastUserLat, lastUserLng, targetLat, targetLng);
+            document.getElementById("distance").value = dist.toFixed(2);
+
+            // Affordable Visit Charges Calculation
+            let baseFee = (type === "Shop Service") ? 50 : 100;
+            let perKmRate = 15;
+            let total = baseFee + (dist * perKmRate);
+
+            if(total < baseFee) total = baseFee;
+
+            document.getElementById("visitCharge").value = total.toFixed(0);
+            document.getElementById("commission").value = (total * 0.05).toFixed(0);
+        }
+
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Processing...";
+
+            let formData = new FormData(this);
+            let token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            fetch('@Url.Action("SubmitBooking", "Home")', {
+                method: 'POST',
+                headers: { "RequestVerificationToken": token },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("✅ Booking Confirmed! ID: " + data.bookingId);
+                    window.location.href = '@Url.Action("CusDashboard", "Customer")';
+                } else if (data.needsSignup) {
+                    alert("⚠️ " + data.message);
+                    window.location.href = '@Url.Action("SignUp", "Home")';
+                } else {
+                    alert("❌ Error: " + data.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "🚀 Request Service Booking";
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("❌ A network error occurred.");
+                submitBtn.disabled = false;
+                submitBtn.innerText = "🚀 Request Service Booking";
+            });
+        });
+    </script>
+</body>
+</html>

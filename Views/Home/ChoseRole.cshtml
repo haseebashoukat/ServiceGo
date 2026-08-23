@@ -1,0 +1,156 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Role - ServiceGo</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            margin: 0;
+            background-color: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Left Side Image */
+        .left-side {
+            flex: 1;
+            background: url('/images/Sideimage.png') no-repeat center center/cover;
+            position: relative;
+        }
+
+            .left-side::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: rgba(0,0,0,0.25);
+            }
+
+        /* Right Side Content */
+        .right-side {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            background-color: #fff;
+        }
+
+        .role-container {
+            text-align: center;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .logo {
+            width: 90px;
+            margin: 0 auto 30px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+            .logo:hover {
+                transform: scale(1.1);
+            }
+
+        h2 {
+            font-weight: 700;
+            color: #f38b1c;
+            margin-bottom: 50px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .role-box {
+            background: rgba(255,255,255,0.85);
+            border: 2px solid #f6b25b;
+            border-radius: 25px;
+            padding: 45px 25px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(240,173,78,0.2);
+            transition: 0.4s ease;
+            height: 100%;
+        }
+
+            .role-box:hover {
+                transform: translateY(-10px) scale(1.03);
+                box-shadow: 0 12px 25px rgba(240,173,78,0.4);
+            }
+
+            .role-box i {
+                font-size: 3.5rem;
+                color: #f0ad4e;
+                margin-bottom: 18px;
+            }
+
+        /* ================= MOBILE FIXES ================= */
+        @@media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .left-side {
+                display: none; /* 🔴 hide image on mobile */
+            }
+
+            .right-side {
+                min-height: 100vh;
+            }
+
+            h2 {
+                margin-bottom: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="left-side"></div>
+
+    <div class="right-side">
+        <div class="role-container">
+
+            <img src="/images/Logo.png"
+                 class="logo"
+                 onclick="window.location.href='@Url.Action("Index", "Home")'"
+                 alt="ServiceGo Logo" />
+
+            <h2>Choose Your Role</h2>
+
+            <div class="row g-4 justify-content-center">
+
+                <div class="col-12 col-md-6">
+                    <div class="role-box"
+                         onclick="window.location.href='@Url.Action("ProviderRegistrationStep1", "Home")'">
+                        <i class="bi bi-tools"></i>
+                        <h4>Service Provider</h4>
+                        <p>Offer your professional services and grow your business with ServiceGo.</p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <div class="role-box"
+                         onclick="window.location.href='@Url.Action("SignUp", "Home")'">
+                        <i class="bi bi-person-check"></i>
+                        <h4>Customer</h4>
+                        <p>Find trusted experts for your home services anytime, anywhere.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

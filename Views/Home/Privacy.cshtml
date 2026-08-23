@@ -1,0 +1,148 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Privacy Policy";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceGo - Privacy Policy</title>
+
+    <!-- Google Fonts & Bootstrap 5 -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link rel="icon" href="@Url.Content("~/images/Logo.png")" type="image/x-icon" />
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .policy-container {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            padding: 45px;
+            margin-top: 20px;
+            margin-bottom: 50px;
+        }
+
+        .brand-logo {
+            height: 55px;
+            object-fit: contain;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+            .brand-logo:hover {
+                transform: scale(1.05);
+            }
+
+        h2 {
+            color: #d97600;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+        h5 {
+            color: #b86400;
+            font-weight: 600;
+            margin-top: 30px;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            border-left: 3px solid #f0ad4e;
+            padding-left: 10px;
+        }
+
+        .btn-back {
+            background-color: #d97600 !important;
+            color: #fff !important;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 20px;
+            transition: 0.2s;
+        }
+
+            .btn-back:hover {
+                background-color: #b86400 !important;
+                transform: translateY(-1px);
+            }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-9 col-md-11">
+
+                <!-- Header Navigation Area -->
+                <div class="d-flex justify-content-between align-items-center px-2 mb-2">
+                    <!-- Clickable Logo leading to Index.cshtml -->
+                    <a href="@Url.Action("Index", "Home")">
+                        <img src="@Url.Content("~/images/Logo.png")" alt="ServiceGo Logo" class="brand-logo">
+                    </a>
+
+                    <!-- Back to Home navigation instead of closing tab -->
+                    <a href="@Url.Action("Index", "Home")" class="btn btn-sm btn-back shadow-sm">
+                        <i class="bi bi-house-door me-1"></i> Back to Home
+                    </a>
+                </div>
+
+                <!-- Main Content Box -->
+                <div class="policy-container">
+                    <div class="text-center border-bottom pb-3 mb-4">
+                        <h2>Privacy Policy</h2>
+                        <p class="text-muted mb-1">Last Updated: May 2026</p>
+                    </div>
+
+                    <p class="lead" style="font-size: 1rem; color: #555;">Welcome to <strong>ServiceGo</strong>. Your privacy is critically important to us. This Privacy Policy document outlines the types of personal information that is collected, recorded, and how we use it to provide a secure platform for customers and service providers.</p>
+
+                    <h5>1. Information We Collect</h5>
+                    <p>When you register on ServiceGo as a Customer or a Service Provider, we collect personal information necessary to facilitate services, including:</p>
+                    <ul>
+                        <li><strong>Personal Identity:</strong> Full Name, CNIC Number (for system verification), and Profile Photographs.</li>
+                        <li><strong>Contact Information:</strong> Email address, verified Phone Number, and Complete Physical Address/Live Location.</li>
+                        <li><strong>Professional Data (Providers):</strong> Skills, category selection, years of experience, and uploaded technical certificates/licenses.</li>
+                    </ul>
+
+                    <h5>2. How We Use Your Information</h5>
+                    <p>We use the collected data strictly for operational security, radius matching, and platform transparency:</p>
+                    <ul>
+                        <li>To match Customers with the nearest available Service Providers based on live GPS coordinates.</li>
+                        <li>To process complaints effectively and maintain platform trust.</li>
+                        <li>To allow the Admin panel to manually review and approve Service Provider profiles using provided credentials.</li>
+                    </ul>
+
+                    <h5>3. Data Security & Protection</h5>
+                    <p>ServiceGo implements standard security protocols to ensure that your personal profiles, account status, and identity records are fully protected from unauthorized access. We do not sell, lease, or distribute your credentials or identity metrics to any third-party marketing agencies.</p>
+
+                    <h5>4. Information Sharing between Parties</h5>
+                    <p>To fulfill a service booking request, ServiceGo shares relevant information (such as Name, Phone Number, and Address) between the assigned Customer and Service Provider. This data is shared exclusively to allow direct connection and off-system finalizations.</p>
+
+                    <h5>5. Contact Us</h5>
+                    <p>If you have any questions or serious security concerns regarding this Privacy Policy, feel free to submit a dispute through our active <strong>Complaints Management System</strong> inside your respective dashboard.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

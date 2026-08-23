@@ -1,0 +1,595 @@
+﻿@model ServiceGo.Models.CustomerDashboardViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ServiceGo - Customer Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+
+    <link rel="icon" href="@Url.Content("~/images/Logo.png")" type="image/x-icon" />
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            background-color: #f8f9fa;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 100vh;
+            background-color: #d97600;
+            transition: width 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1040;
+        }
+
+            .sidebar:hover {
+                width: 240px;
+                box-shadow: 4px 0 25px rgba(240, 173, 78, 0.3);
+            }
+
+            .sidebar img.logo,
+            .sidebar .nav a {
+                pointer-events: auto;
+            }
+
+            .sidebar img.logo {
+                width: 55px;
+                height: 55px;
+                margin: 20px 0;
+                border-radius: 12px;
+                background: #fff;
+                cursor: pointer;
+                object-fit: contain;
+                border: 2px solid #fff;
+            }
+
+            .sidebar .nav {
+                width: 100%;
+                margin-top: 10px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+                .sidebar .nav a {
+                    display: flex;
+                    align-items: center;
+                    color: #fff;
+                    padding: 12px 20px;
+                    text-decoration: none;
+                    border-radius: 10px;
+                    width: 90%;
+                    margin-bottom: 6px;
+                    white-space: nowrap;
+                    overflow: hidden;
+                }
+
+                    .sidebar .nav a i {
+                        font-size: 1.4rem;
+                        margin-right: 15px;
+                        min-width: 25px;
+                        text-align: center;
+                    }
+
+                    .sidebar .nav a.active {
+                        background-color: #ffb74d;
+                        font-weight: 600;
+                        color: #fff;
+                    }
+
+                    .sidebar .nav a:hover:not(.active) {
+                        background-color: rgba(255, 255, 255, 0.15);
+                    }
+
+                .sidebar .nav span {
+                    opacity: 0;
+                    transition: opacity 0.2s ease;
+                }
+
+            .sidebar:hover .nav span {
+                opacity: 1;
+            }
+
+        .main {
+            margin-left: 80px;
+            transition: margin-left 0.3s ease;
+            padding: 40px;
+            flex-grow: 1;
+            min-height: 100vh;
+        }
+
+        .sidebar:hover ~ .main {
+            margin-left: 240px;
+        }
+
+        h3 {
+            color: #d97600;
+            font-weight: 700;
+        }
+
+        .profile-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            padding: 24px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+        }
+
+            .profile-card img {
+                width: 80px;
+                height: 80px;
+                border-radius: 50%;
+                border: 3px solid #f0ad4e;
+                margin-right: 20px;
+                object-fit: cover;
+            }
+
+        .request-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .request-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            padding: 24px;
+            width: calc(50% - 10px);
+            box-sizing: border-box;
+            border-left: 6px solid transparent;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+            .request-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            }
+
+        .buttons-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .mobile-top {
+            display: none !important;
+        }
+
+        .dropdown-item.active,
+        .dropdown-item:active {
+            background-color: #fff3e0 !important;
+            color: #d97600 !important;
+            font-weight: 600;
+        }
+
+        .dropdown-item:hover {
+            background-color: #fff8f0 !important;
+            color: #f0ad4e !important;
+        }
+
+        @@media (max-width: 992px) {
+            .request-card
+
+        {
+            width: 100% !important;
+        }
+
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar
+
+        {
+            display: none !important;
+        }
+
+        .mobile-top {
+            display: flex !important;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 2000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            padding: 10px 20px;
+        }
+
+        .main {
+            margin-left: 0 !important;
+            padding: 85px 15px 30px !important;
+            width: 100%;
+        }
+
+        .profile-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+            .profile-card img {
+                margin-right: 0;
+                margin-bottom: 12px;
+            }
+
+        .request-container {
+            flex-direction: column;
+        }
+
+        .request-card {
+            width: 100% !important;
+        }
+
+        .buttons-group {
+            flex-direction: column;
+        }
+
+            .buttons-group .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Desktop Sidebar -->
+    <div class="sidebar">
+        <img src="@Url.Content("~/images/Logo.png")" class="logo" alt="Logo" onclick="window.location.href='@Url.Action("Index", "Home")'">
+        <div class="nav">
+            <a href="@Url.Action("CusDashboard", "Customer")" class="active"><i class="bi bi-house-door"></i><span>Dashboard</span></a>
+            <a href="@Url.Action("Profile", "Customer")"><i class="bi bi-person"></i><span>Profile</span></a>
+            <a href="@Url.Action("History", "Customer")"><i class="bi bi-clock-history"></i><span>History</span></a>
+            <a href="@Url.Action("Messages", "Customer")"><i class="bi bi-chat-dots"></i><span>Messages</span></a>
+            <a href="@Url.Action("Notifications", "Customer")"><i class="bi bi-bell"></i><span>Notifications</span></a>
+            <a href="@Url.Action("Complaint", "Customer")"><i class="bi bi-exclamation-circle"></i><span>Complaints</span></a>
+            <a href="@Url.Action("Logout", "Customer")"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>
+        </div>
+    </div>
+
+    <!-- Mobile Top Navigation Header -->
+    <div class="mobile-top d-md-none">
+        <img src="@Url.Content("~/images/Logo.png")" width="40" height="40" alt="Logo" style="cursor:pointer; border-radius: 8px;" onclick="window.location.href='@Url.Action("Index", "Home")'">
+        <div class="dropdown">
+            <img src="@Url.Content("~/images/Profile icon.png")" class="rounded-circle" alt="Profile" style="cursor:pointer; border: 2px solid #f0ad4e; object-fit: cover;" width="40" height="40" data-bs-toggle="dropdown" aria-expanded="false">
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                <li><a class="dropdown-item active py-2 fw-bold" href="@Url.Action("CusDashboard", "Customer")"><i class="bi bi-house-door me-2"></i> Dashboard</a></li>
+                <li><a class="dropdown-item py-2 fw-bold" href="@Url.Action("Profile", "Customer")"><i class="bi bi-person me-2"></i> Profile</a></li>
+                <li><a class="dropdown-item py-2 fw-bold" href="@Url.Action("History", "Customer")"><i class="bi bi-clock-history me-2"></i> History</a></li>
+                <li><a class="dropdown-item py-2 fw-bold" href="@Url.Action("Messages", "Customer")"><i class="bi bi-chat-dots me-2"></i> Messages</a></li>
+                <li><a class="dropdown-item py-2 fw-bold" href="@Url.Action("Notifications", "Customer")"><i class="bi bi-bell me-2"></i> Notifications</a></li>
+                <li><a class="dropdown-item py-2 fw-bold" href="@Url.Action("Complaint", "Customer")"><i class="bi bi-exclamation-circle me-2"></i> Complaints</a></li>
+                <li><hr class="dropdown-divider my-1"></li>
+                <li><a class="dropdown-item text-danger py-2 fw-bold" href="@Url.Action("Logout", "Customer")"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main">
+        <!-- Customer Profile Card Section -->
+        <div class="profile-card bg-white">
+            <img src="@Url.Content("~/images/Profile icon.png")" alt="Profile Icon">
+            <div>
+                <h3 class="text-start mb-1 fw-bold" style="color:#212529; font-size:24px;">@Model.CustomerName</h3>
+                <p class="mb-1 text-muted" style="font-size: 0.92rem;"><strong>Email:</strong> @Model.CustomerEmail</p>
+                <p class="mb-1 text-muted" style="font-size: 0.92rem;"><strong>Phone:</strong> @Model.CustomerPhone</p>
+                <p class="mb-0 text-muted" style="font-size: 0.92rem;"><strong>Customer ID:</strong> @Model.CustomerId</p>
+            </div>
+        </div>
+
+        <h3 class="mt-4 mb-3" style="font-size: 1.5rem;">Current Requests</h3>
+        <div id="requestContainer" class="request-container">
+            @if (Model != null && Model.Bookings != null && Model.Bookings.Any())
+            {
+                foreach (var req in Model.Bookings)
+                {
+                    string mapLat = "33.6844";
+                    string mapLng = "73.0479";
+                    string displayAddress = req.Address;
+
+                    bool isShop = !string.IsNullOrEmpty(req.ServiceType) && req.ServiceType.Equals("Shop", StringComparison.OrdinalIgnoreCase);
+
+                    if (isShop)
+                    {
+                        mapLat = !string.IsNullOrEmpty(req.ShopLat) && req.ShopLat != "0" && req.ShopLat != "null" ? req.ShopLat : "33.6844";
+                        mapLng = !string.IsNullOrEmpty(req.ShopLng) && req.ShopLng != "0" && req.ShopLng != "null" ? req.ShopLng : "73.0479";
+                        displayAddress = !string.IsNullOrEmpty(req.ShopAddressInput) ? req.ShopAddressInput : req.ProviderAddress;
+                    }
+                    else
+                    {
+                        mapLat = !string.IsNullOrEmpty(req.HomeLat) && req.HomeLat != "0" && req.HomeLat != "null" ? req.HomeLat : "33.6844";
+                        mapLng = !string.IsNullOrEmpty(req.HomeLng) && req.HomeLng != "0" && req.HomeLng != "null" ? req.HomeLng : "73.0479";
+                        displayAddress = !string.IsNullOrEmpty(req.HomeAddressInput) ? req.HomeAddressInput : req.Address;
+                    }
+
+                    <div class="request-card" style="border-left-color: @GetStatusColor(req.Status);">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <h4 class="fw-bold mb-0 text-dark" style="font-size: 1.2rem; color: #d97600 !important;">@req.ServiceName</h4>
+                            <span class="badge px-3 py-2" style="background-color: @GetStatusColor(req.Status); color: white; font-size: 0.8rem; border-radius: 6px;">@req.Status</span>
+                        </div>
+
+                        <div class="mb-2" style="font-size: 0.92rem;">
+                            <span class="text-secondary fw-semibold" style="display: inline-block; width: 140px;">Customer Name:</span>
+                            <span class="text-dark">@Model.CustomerName</span>
+                        </div>
+                        <div class="mb-2" style="font-size: 0.92rem;">
+                            <span class="text-secondary fw-semibold" style="display: inline-block; width: 140px;">Phone:</span>
+                            <span class="text-dark">@Model.CustomerPhone</span>
+                        </div>
+                        <div class="mb-3" style="font-size: 0.92rem;">
+                            <span class="text-secondary fw-semibold" style="display: inline-block; width: 140px;">Service Address:</span>
+                            <span class="text-dark">@displayAddress</span>
+                        </div>
+
+                        <div class="buttons-group pt-2 border-top">
+                            <button class="btn btn-sm text-white px-3 py-2 shadow-sm" style="background-color: #d97600; font-size: 0.88rem; border-radius: 6px;" data-bs-toggle="modal" data-bs-target="#detailModal_@req.Id">
+                                <i class="bi bi-eye-fill me-1"></i> View Details
+                            </button>
+
+                            @if (req.Status == "Pending" || req.Status == "Accepted")
+                            {
+                                <button class="btn btn-sm text-white px-3 py-2 shadow-sm" style="background-color: #f0ad4e; font-size: 0.88rem; border-radius: 6px;" onclick="openReschedule('@req.Id', '@req.BookingDate.ToString("yyyy-MM-dd")', '@req.BookingTime')">
+                                    <i class="bi bi-clock me-1"></i> Reschedule
+                                </button>
+                                <button class="btn btn-sm text-white px-3 py-2 shadow-sm" style="background-color: #e74c3c; font-size: 0.88rem; border-radius: 6px;" onclick="cancelRequest('@req.Id')">
+                                    <i class="bi bi-x-circle me-1"></i> Cancel
+                                </button>
+                            }
+                            else if (req.Status == "Completed")
+                            {
+                                <button class="btn btn-sm text-white px-3 py-2 shadow-sm" style="background-color: #27ae60; font-size: 0.88rem; border-radius: 6px;" onclick="openRating('@req.Id', '@req.ProviderId')">
+                                    <i class="bi bi-star-fill me-1"></i> Rate Service
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- View Detail Modal -->
+                    <div class="modal fade" id="detailModal_@req.Id" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content p-3 rounded-4 shadow border-0">
+                                <div class="modal-header border-0 pb-0">
+                                    <h5 class="modal-title fw-bold" style="color: #d97600;"><i class="bi bi-info-circle me-1"></i> Service & Provider Details</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="p-3 mb-4 rounded-3" style="background-color: #f8f9fa; border: 1px solid #e9ecef;">
+                                        <div class="fw-bold mb-2" style="color: #d97600;"><i class="bi bi-calendar-check me-1"></i> Schedule & Availability</div>
+                                        <div class="row text-secondary" style="font-size: 0.9rem;">
+                                            <div class="col-md-6 mb-1"><strong>Current Appointment:</strong> <span class="badge bg-secondary">@req.BookingDate.ToString("yyyy-MM-dd") (@req.BookingTime)</span></div>
+                                            <div class="col-md-6 mb-1"><strong>Available Days:</strong> @req.AvailableDays</div>
+                                            <div class="col-md-12"><strong>Available Time:</strong> @req.AvailableTime</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Row: Booking Information & Provider Information -->
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <h6 class="fw-bold border-bottom pb-2 mb-3" style="color: #d97600;">Booking Information</h6>
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;"><strong>Booking ID:</strong> @req.Id</p>
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;"><strong>Service:</strong> @req.ServiceName</p>
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;"><strong>Status:</strong> <span class="badge" style="background-color: @GetStatusColor(req.Status); color: white;">@req.Status</span></p>
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;"><strong>Service Address:</strong> @displayAddress</p>
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;"><strong>Visit Charges:</strong> <span class="text-success fw-bold">Rs. @req.VisitCharges</span></p>
+                                        </div>
+
+                                        <div class="col-md-6 border-start">
+                                            <h6 class="fw-bold border-bottom pb-2 mb-3" style="color: #d97600;">Provider Information</h6>
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;"><strong>Provider ID:</strong> @req.ProviderId</p>
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;"><strong>Name:</strong> @req.ProviderName</p>
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;"><strong>Phone:</strong> @req.ProviderPhone</p>
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;"><strong>Provider Address:</strong> @displayAddress</p>
+
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;">
+                                                <strong>Service Type:</strong>
+                                                @if (!string.IsNullOrEmpty(req.ServiceType))
+                                                {
+                                                    @if (req.ServiceType.Trim().Equals("Home", StringComparison.OrdinalIgnoreCase))
+                                                    {
+                                                        <span class="badge bg-info text-white"><i class="bi bi-house"></i> Home</span>
+                                                    }
+                                                    else if (req.ServiceType.Trim().Equals("Shop", StringComparison.OrdinalIgnoreCase))
+                                                    {
+                                                        <span class="badge bg-dark text-white"><i class="bi bi-shop"></i> Shop</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary text-white">@req.ServiceType</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Not Specified</span>
+                                                }
+                                            </p>
+
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;"><strong>Location:</strong> @req.ProviderLocation</p>
+                                            <p class="mb-2 text-secondary" style="font-size: 0.9rem;"><strong>Rating:</strong> ⭐ @req.Rating / 5</p>
+
+                                            <!-- Google Maps Embed Container -->
+                                            <div class="mb-2">
+                                                <label class="fw-bold text-secondary mb-1" style="font-size: 0.9rem;"><i class="bi bi-geo-alt-fill"></i> Location Map</label>
+                                                <div style="position: relative; width: 100%; height: 160px; border-radius: 8px; border: 1px solid #dee2e6; overflow: hidden;">
+                                                    <a href="https://www.google.com/maps/search/?api=1&query=@mapLat,@mapLng" target="_blank" class="btn btn-sm btn-light shadow-sm position-absolute top-0 start-0 m-2 fw-semibold text-primary" style="z-index: 10; font-size: 0.75rem; background: white; border: 1px solid #ccc;">
+                                                        Open in Maps <i class="bi bi-box-arrow-up-right"></i>
+                                                    </a>
+                                                    <iframe width="100%" height="100%" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://maps.google.com/maps?q=@mapLat,@mapLng&z=15&output=embed" style="border:0;"></iframe>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-0 pt-0">
+                                    <div class="d-flex flex-row gap-2 w-100">
+                                        <button class="btn btn-sm w-50 text-white py-2" style="background-color: #f0ad4e;"
+                                                onclick="openChat('@req.ProviderId', '@req.ProviderName.Replace("'", "\\'")')">
+                                            <i class="bi bi-chat-dots me-1"></i> Message
+                                        </button>
+                                        <a href="@Url.Action("Complaint", "Customer", new { providerId = req.ProviderId, providerName = req.ProviderName, bookingId = req.Id })" class="btn btn-sm w-50 text-white text-center text-decoration-none d-flex align-items-center justify-content-center py-2" style="background-color: #e74c3c;">
+                                            <i class="bi bi-exclamation-triangle me-1"></i> Complaint
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-center text-muted w-100 py-4">No booking requests found.</p>
+            }
+        </div>
+    </div>
+
+    @functions {
+        string GetStatusColor(string status)
+        {
+            return status switch
+            {
+                "Pending" => "#f39c12",
+                "Accepted" => "#3498db",
+                "Completed" => "#2ecc71",
+                "Cancelled" => "#e74c3c",
+                _ => "#7f8c8d"
+            };
+        }
+    }
+
+    <!-- Reschedule Modal -->
+    <div class="modal fade" id="rescheduleModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content p-4 rounded-4 border-0 shadow">
+                <h5 class="fw-bold mb-3 text-center" style="color: #d97600;">Reschedule Service</h5>
+                <form id="rescheduleForm" method="post" action="@Url.Action("RescheduleBooking", "Customer")">
+                    <input type="hidden" id="rescheduleBookingId" name="id" />
+                    <div class="p-3 mb-3 rounded bg-light" style="font-size: 0.9rem;">
+                        <div class="text-muted fw-bold mb-1">Current Appointment:</div>
+                        <div id="rescheduleCurrentLabel" class="text-dark fw-medium"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Select New Date</label>
+                        <input type="date" id="newDateInput" name="newDate" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Select Time Slot</label>
+                        <input type="text" id="newTimeInput" name="newTime" class="form-control" placeholder="e.g. 10:00 AM - 01:00 PM" required />
+                    </div>
+                    <div class="d-flex justify-content-center gap-2 mt-4">
+                        <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="submitRescheduleBtn" class="btn btn-sm px-4 text-white" style="background:#d97600;">Confirm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rate Modal -->
+    <div class="modal fade" id="rateModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content p-4 rounded-4 text-center border-0 shadow">
+                <h5 class="fw-bold mb-3" style="color: #d97600;">Rate Provider</h5>
+                <form id="rateForm" method="post" action="@Url.Action("RateProvider", "Customer")">
+                    <input type="hidden" id="rateBookingId" name="bookingId" />
+                    <input type="hidden" id="rateProviderId" name="providerId" />
+                    <input type="hidden" id="ratingValueInput" name="rating" value="0" />
+
+                    <div class="d-flex justify-content-center gap-2 mb-3" id="starContainer">
+                        <i class="bi bi-star-fill star fs-2 text-secondary" style="cursor:pointer;" data-value="1"></i>
+                        <i class="bi bi-star-fill star fs-2 text-secondary" style="cursor:pointer;" data-value="2"></i>
+                        <i class="bi bi-star-fill star fs-2 text-secondary" style="cursor:pointer;" data-value="3"></i>
+                        <i class="bi bi-star-fill star fs-2 text-secondary" style="cursor:pointer;" data-value="4"></i>
+                        <i class="bi bi-star-fill star fs-2 text-secondary" style="cursor:pointer;" data-value="5"></i>
+                    </div>
+                    <textarea id="feedbackComment" name="comment" class="form-control mb-3" rows="4" placeholder="Write your review here..."></textarea>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="submitRatingBtn" class="btn btn-sm px-4 text-white" style="background:#d97600;">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function openChat(providerId, providerName) {
+            window.location.href = '@Url.Action("Messages", "Customer")?providerId=' + providerId + '&providerName=' + encodeURIComponent(providerName);
+        }
+
+        function cancelRequest(bookingId) {
+            if (confirm("Are you sure you want to cancel this booking?")) {
+                window.location.href = '@Url.Action("CancelBooking", "Customer")?id=' + bookingId;
+            }
+        }
+
+        function openReschedule(bookingId, currentDate, currentTime) {
+            document.getElementById('rescheduleBookingId').value = bookingId;
+            document.getElementById('rescheduleCurrentLabel').innerText = currentDate + " (" + currentTime + ")";
+            document.getElementById('newDateInput').value = currentDate;
+            document.getElementById('newTimeInput').value = currentTime;
+
+            var modalEl = document.getElementById('rescheduleModal');
+            var myModal = new bootstrap.Modal(modalEl);
+            myModal.show();
+        }
+
+        function openRating(bookingId, providerId) {
+            document.getElementById('rateBookingId').value = bookingId;
+            document.getElementById('rateProviderId').value = providerId;
+            document.getElementById('ratingValueInput').value = 0;
+            document.getElementById('feedbackComment').value = '';
+
+            // Reset stars to secondary
+            document.querySelectorAll('.star').forEach(s => {
+                s.classList.remove('text-warning');
+                s.classList.add('text-secondary');
+            });
+
+            var modalEl = document.getElementById('rateModal');
+            var myModal = new bootstrap.Modal(modalEl);
+            myModal.show();
+        }
+
+        // Star rating interactive script
+        document.querySelectorAll('.star').forEach(star => {
+            star.addEventListener('click', function () {
+                let val = this.getAttribute('data-value');
+                document.getElementById('ratingValueInput').value = val;
+                document.querySelectorAll('.star').forEach(s => {
+                    if (s.getAttribute('data-value') <= val) {
+                        s.classList.remove('text-secondary');
+                        s.classList.add('text-warning');
+                    } else {
+                        s.classList.remove('text-warning');
+                        s.classList.add('text-secondary');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

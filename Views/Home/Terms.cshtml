@@ -1,0 +1,147 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Terms and Conditions";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceGo - Terms & Conditions</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link rel="icon" href="@Url.Content("~/images/Logo.png")" type="image/x-icon" />
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terms-container {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            padding: 45px;
+            margin-top: 20px;
+            margin-bottom: 50px;
+        }
+
+        .brand-logo {
+            height: 55px;
+            object-fit: contain;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+            .brand-logo:hover {
+                transform: scale(1.05);
+            }
+
+        h2 {
+            color: #d97600;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+        h5 {
+            color: #b86400;
+            font-weight: 600;
+            margin-top: 30px;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            border-left: 3px solid #f0ad4e;
+            padding-left: 10px;
+        }
+
+        .alert-custom {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffb74d;
+            color: #664d03;
+            border-radius: 8px;
+        }
+
+        .btn-back {
+            background-color: #d97600 !important;
+            color: #fff !important;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 20px;
+            transition: 0.2s;
+        }
+
+            .btn-back:hover {
+                background-color: #b86400 !important;
+            }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-9 col-md-11">
+
+                <div class="d-flex justify-content-between align-items-center px-2 mb-2">
+                    <a href="@Url.Action("Index", "Home")">
+                        <img src="@Url.Content("~/images/Logo.png")" alt="ServiceGo Logo" class="brand-logo">
+                    </a>
+
+                    <a href="@Url.Action("Index", "Home")" class="btn btn-sm btn-back shadow-sm">
+                        <i class="bi bi-house-door me-1"></i> Back to Home
+                    </a>
+                </div>
+
+                <div class="terms-container">
+                    <div class="text-center border-bottom pb-3 mb-4">
+                        <h2>Terms & Conditions</h2>
+                        <p class="text-muted mb-1">Last Updated: May 2026</p>
+                    </div>
+
+                    <p class="lead" style="font-size: 1rem; color: #555;">By accessing or registering with <strong>ServiceGo</strong>, you explicitly agree to comply with and be bound by the following terms, guidelines, and conditions of service. Please review them carefully.</p>
+
+                    <h5>1. Platform Role</h5>
+                    <p>ServiceGo operates exclusively as a digital matchmaking platform connecting home service buyers (Customers) with qualified service technicians (Providers). ServiceGo does not employ the service providers nor do we act as an on-field party during actual task execution.</p>
+
+                    <div class="alert alert-custom p-3 my-3 shadow-sm">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <strong>Important Payment Policy:</strong> ServiceGo does <strong>NOT</strong> process digital payments or automated monetary transactions within the software. All pricing negotiations, service rates, and cash-on-completion handovers are handled completely offline directly between the Customer and the Service Provider.
+                    </div>
+
+                    <h5>2. User Responsibility & Account Safety</h5>
+                    <ul>
+                        <li><strong>Accurate Profiles:</strong> Users must provide authentic data (including a valid CNIC for providers). Profiles containing fake names or fraudulent documentation will be immediately blacklisted by the Admin panel.</li>
+                        <li><strong>Job Booking & Rescheduling:</strong> Customers can post booking requests, and Providers hold the right to accept or cancel them. Any emergency rescheduling must be communicated via the designated features or system chat dashboards.</li>
+                    </ul>
+
+                    <h5>3. Complaint Management & Discipline</h5>
+                    <p>In case of misconduct, incomplete plumbing/electrical work, or communication issues, both parties have access to a dedicated <strong>Complaints Management System</strong>. The Admin panel reserves the authority to review complaints, manually issue warning notifications, or temporarily/permanently suspend accounts based on the dispute resolution process.</p>
+
+                    <h5>4. Limitation of Liability</h5>
+                    <p>Since services are manually executed at user residences and payments are handled completely offline, ServiceGo shall not be held liable for personal property damages, physical conflicts, or monetary mismatches occurring during the execution of negotiated offline jobs.</p>
+
+                    <h5>5. Changes to Terms</h5>
+                    <p>ServiceGo reserves the right to revise these Terms & Conditions at any point. Continued use of the provider or customer dashboard after updates signifies absolute compliance with the modified terms.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

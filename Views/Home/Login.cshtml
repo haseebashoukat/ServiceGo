@@ -1,0 +1,180 @@
+﻿@model ServiceGo.Models.Login
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceGo - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f2f2f2;
+        }
+
+        .login-card {
+            background: #fff;
+            padding: 35px 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 380px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+            .login-card img {
+                width: 75px;
+                display: block;
+                margin: 0 auto 15px auto;
+                cursor: pointer;
+                transition: transform 0.3s ease;
+            }
+
+            .login-card h4 {
+                color: #f0ad4e;
+                font-weight: 700;
+                margin-bottom: 25px;
+            }
+
+        .form-label {
+            font-weight: 700;
+            color: #000;
+            text-align: left;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #f0ad4e, #e39e3e);
+            color: #fff;
+            font-weight: 600;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+            .btn-login:hover {
+                opacity: 0.9;
+                transform: translateY(-2px);
+            }
+
+        .login-card a {
+            display: block;
+            text-align: center;
+            margin-top: 12px;
+            color: #6f42c1;
+            font-size: 0.9rem;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .alert-danger {
+            font-size: 0.85rem;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <img src="~/images/Logo.png" alt="ServiceGo Logo" onclick="window.location.href='@Url.Action("Index", "Home")'" />
+        <h4>Welcome to ServiceGo</h4>
+
+        <form asp-action="Login" asp-controller="Home" method="post">
+            @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    @* Yahan 'Errors' check karein *@
+                    @foreach (var modelState in ViewData.ModelState.Values)
+                    {
+                        foreach (var error in modelState.Errors)
+                        {
+                            <p style="margin:0;">@error.ErrorMessage</p>
+                        }
+                    }
+                </div>
+            }
+
+            <div class="mb-2 text-start">
+                <label class="form-label">Email</label>
+                <input asp-for="Email" name="Email" id="Email" class="form-control" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-2 text-start">
+                <label class="form-label">Password</label>
+                <input asp-for="Password" name="Password" id="Password" type="password" class="form-control" required />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn-login">Log in</button>
+            <a href="@Url.Action("Forget", "Home")">Forgotten password?</a>
+        </form>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <script>
+            // Sare errors ko ikatha karke popup mein dikhayen
+            let errorMessage = "";
+            @foreach (var modelState in ViewData.ModelState.Values)
+            {
+                    foreach (var error in modelState.Errors)
+                    {
+                            <text>errorMessage += "@error.ErrorMessage \n"; </text>
+                    }
+            }
+    
+
+            if (errorMessage.length > 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: errorMessage,
+                    confirmButtonColor: '#f0ad4e'
+                });
+            }
+        </script>
+    }
+    @if (ViewBag.ShowRejectionModal == true)
+    {
+        <div id="rejectionModal" style="display:flex; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center; backdrop-filter: blur(3px);">
+            <div style="background:white; padding:30px; border-radius:20px; width:90%; max-width:400px; text-align:center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); position:relative;">
+
+                <span onclick="document.getElementById('rejectionModal').style.display='none'"
+                      style="position:absolute; top:15px; right:20px; font-size:24px; cursor:pointer; color:#999; font-weight:bold;">&times;</span>
+
+                <h3 style="color:#dc2626; font-weight:800; margin-bottom:15px; font-size:24px;">Account Rejected</h3>
+
+                <p style="margin-bottom:25px; color:#475569; font-size:15px;">
+                    <strong>Admin feedback:</strong><br />
+                    <span style="color:#1e293b; font-weight:600;">@ViewBag.RejectionReason</span>
+                </p>
+
+                <a href="@Url.Action("Register", "Home")"
+                   style="display:block; background:#ff7f36; color:white; padding:14px; text-decoration:none; border-radius:12px; font-weight:700; font-size:16px; transition:0.3s;">
+                    Re-Register Now
+                </a>
+            </div>
+        </div>
+    }
+</body>
+</html>

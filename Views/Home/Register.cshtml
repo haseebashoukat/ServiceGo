@@ -1,0 +1,630 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register as Provider</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .register-card {
+            max-width: 800px;
+            margin: 40px auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .logo {
+            display: block;
+            max-width: 120px;
+            margin: 0 auto 20px auto;
+            cursor: pointer;
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: #333;
+            border-bottom: 2px solid #f0ad4e;
+            padding-bottom: 5px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .category-btn {
+            background: #f1f3f5;
+            border: 1px solid #ced4da;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin: 3px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+            .category-btn:hover {
+                background: #e2e6ea;
+            }
+
+        .upload-box {
+            border: 2px dashed #ced4da;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            background: #fafafa;
+            margin-bottom: 10px;
+        }
+
+        .btn-register {
+            background: #ff9800;
+            border: none;
+            color: white;
+            width: 100%;
+            padding: 12px;
+            font-weight: 700;
+            border-radius: 8px;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+
+            .btn-register:hover {
+                background: #e68900;
+            }
+
+            .btn-register:disabled {
+                background: #cccccc;
+                cursor: not-allowed;
+            }
+
+        .agreement-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <img src="@Url.Content("~/images/Logo.png")" class="logo" onclick="window.location.href='@Url.Action("Index", "Home")'" />
+        <h3 class="text-center mb-4" style="font-weight: 800;">Register as Provider</h3>
+
+        <form id="registerForm" asp-action="Register" asp-controller="Home" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <!-- Hidden Fields for Mapping -->
+            <input type="hidden" asp-for="SelectedServices" id="hfSelectedServices" name="SelectedServices" />
+            <input type="hidden" asp-for="SelectedServiceTypes" id="hfSelectedServiceTypes" name="SelectedServiceTypes" />
+            <input type="hidden" asp-for="ExperienceList" id="hfExperienceList" name="ExperienceList" />
+            <input type="hidden" asp-for="AvailableDays" id="hiddenAvailableDays" name="AvailableDays" />
+            <input type="hidden" asp-for="SignupId" value="@ViewBag.ProviderId" name="SignupId" />
+            <input type="hidden" asp-for="Email" value="@ViewBag.Email" name="Email" />
+            <input type="hidden" id="hiddenProviderIdReal" name="ProviderId" value="@ViewBag.ProviderId" />
+
+            <div asp-validation-summary="All" class="alert alert-danger text-start small mb-3"></div>
+
+            <div class="section-title">Personal Details</div>
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input asp-for="Name" name="Name" class="form-control" required />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label class="form-label">Father Name</label>
+                    <input asp-for="FatherName" name="FatherName" class="form-control" required />
+                    <span asp-validation-for="FatherName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label class="form-label">Provider ID</label>
+                    <input type="text" id="displayProviderId" value="PRO-@ViewBag.ProviderId" readonly class="form-control provider-id bg-light" />
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label class="form-label">CNIC Number</label>
+                    <input asp-for="CNIC" name="CNIC" id="cnicInput" class="form-control" placeholder="XXXXX-XXXXXXX-X" maxlength="15" required oninput="formatCNIC(this)" />
+                    <span asp-validation-for="CNIC" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label class="form-label">Phone Number</label>
+                    <input asp-for="PhoneNumber" name="PhoneNumber" id="phoneNumber" class="form-control" value="+92" maxlength="13" required oninput="formatPhone(this)" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label class="form-label">City</label>
+                    <input asp-for="City" name="City" class="form-control" required />
+                    <span asp-validation-for="City" class="text-danger small"></span>
+                </div>
+                <div class="col-12 form-group mb-3">
+                    <label class="form-label">Local Address</label>
+                    <input type="text" asp-for="LocalAddress" name="LocalAddress" class="form-control" />
+                </div>
+                <div class="col-12 form-group mb-3">
+                    <label class="form-label">Permanent Address</label>
+                    <input type="text" asp-for="PermanentAddress" name="PermanentAddress" class="form-control" />
+                </div>
+            </div>
+
+            <div class="section-title">Identity Documents</div>
+            <p class="small text-muted mb-2">Upload your documents (JPG or PNG only).</p>
+            <div class="form-group mb-3">
+                <select id="identityDocSelect" class="form-select" onchange="handleDocSelection('identity')">
+                    <option value="">-- Select Document Type --</option>
+                    <option value="cnicFront">CNIC Front</option>
+                    <option value="cnicBack">CNIC Back</option>
+                    <option value="profilePic">Profile Picture</option>
+                </select>
+            </div>
+            <div id="box-cnicFront" class="upload-box" style="display:none;">
+                <input type="file" asp-for="CNICFrontInput" id="CNICFrontInput" name="CNICFrontInput" accept=".jpg,.jpeg,.png" onchange="showPreview(this, 'cnicFPrev', 'identityDocSelect')" />
+                <div id="cnicFPrev"></div>
+            </div>
+            <div id="box-cnicBack" class="upload-box" style="display:none;">
+                <input type="file" asp-for="CNICBackInput" id="CNICBackInput" name="CNICBackInput" accept=".jpg,.jpeg,.png" onchange="showPreview(this, 'cnicBPrev', 'identityDocSelect')" />
+                <div id="cnicBPrev"></div>
+            </div>
+            <div id="box-profilePic" class="upload-box" style="display:none;">
+                <input type="file" asp-for="ProfileInput" id="ProfileInput" name="ProfileInput" accept=".jpg,.jpeg,.png" onchange="showPreview(this, 'profilePrev', 'identityDocSelect')" />
+                <div id="profilePrev"></div>
+            </div>
+
+            <div class="section-title">Verification Documents</div>
+            <p class="small text-muted mb-2">Upload Certificate OR Affidavit (At least one is mandatory - JPG/PNG only).</p>
+            <div class="form-group mb-3">
+                <select id="verifyDocSelect" class="form-select" onchange="handleDocSelection('verify')">
+                    <option value="">-- Select Document Type --</option>
+                    <option value="certBox">Professional Certificate</option>
+                    <option value="affBox">Affidavit</option>
+                </select>
+            </div>
+            <div id="box-certBox" class="upload-box" style="display:none;">
+                <input type="file" asp-for="Certificate" name="Certificate" id="Certificate" accept=".jpg,.jpeg,.png" onchange="showPreview(this, 'certPrev', 'verifyDocSelect')" />
+                <div id="certPrev"></div>
+            </div>
+            <div id="box-affBox" class="upload-box" style="display:none;">
+                <input type="file" asp-for="Affidavit" name="Affidavit" id="Affidavit" accept=".jpg,.jpeg,.png" onchange="showPreview(this, 'affPrev', 'verifyDocSelect')" />
+                <div id="affPrev"></div>
+            </div>
+
+            <div class="alert alert-info mt-4" style="text-align: left; background-color: #e9f7fe; border: 1px solid #b6effb; color: #0c5460; border-radius: 12px; font-size: 0.9rem;">
+                <h6 style="font-weight: 700;">🎥 Video Requirements (Max 5 Minutes):</h6>
+                <ul class="mb-0" style="padding-left: 20px;">
+                    <li>Show your face clearly and give a brief introduction.</li>
+                    <li>Show the tools and equipment you use for your work.</li>
+                    <li>Provide a demo or sample of the services you have selected.</li>
+                    <li>Video size must be less than 20MB.</li>
+                </ul>
+            </div>
+
+            <div class="form-group mb-3 p-3" style="background: #fff8f0; border: 1px solid #f0ad4e; border-radius: 12px;">
+                <label class="form-label" style="font-weight: 700;">Upload Work Video</label>
+                <input type="file" asp-for="ProviderVideo" name="ProviderVideo" class="form-control" accept="video/*" onchange="validateVideo(this)" required />
+            </div>
+
+            <div class="section-title">Professional Details</div>
+            <div class="form-group mb-3">
+                <label class="form-label">Service Category</label>
+                <div class="d-flex flex-wrap mb-2">
+                    <button type="button" class="category-btn" onclick="addService('Electrician')">Electrician</button>
+                    <button type="button" class="category-btn" onclick="addService('Plumber')">Plumber</button>
+                    <button type="button" class="category-btn" onclick="addService('Welder')">Welder</button>
+                    <button type="button" class="category-btn" onclick="addService('AC Repair')">AC Repair</button>
+                    <button type="button" class="category-btn" onclick="addService('Painter')">Painter</button>
+                    <button type="button" class="category-btn" onclick="addService('Carpenter')">Carpenter</button>
+                </div>
+                <div id="serviceBox"></div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Service Type</label>
+                <div class="mb-2">
+                    <button type="button" class="category-btn" onclick="addType('Home Service')">Home Service</button>
+                    <button type="button" class="category-btn" onclick="addType('Shop Service')">Shop Service</button>
+                </div>
+                <div id="typeBox" class="mb-2"></div>
+
+                <!-- Shop Address Block -->
+                <div id="shopAddressBlock" class="mt-3 p-3 border rounded shadow-sm bg-white" style="display:none;">
+                    <label class="fw-bold mb-2">Shop Address</label>
+                    <div class="input-group mb-2">
+                        <input type="text" asp-for="ShopAddressInput" id="shopAddressInput" name="ShopAddressInput" class="form-control" placeholder="Shop address type karein...">
+                        <button type="button" class="btn btn-primary" onclick="searchAddress('Shop Service')">Search</button>
+                    </div>
+                    <p class="small text-muted">Pin drag karein ya address search karein:</p>
+                    <div id="mapShop" style="height: 250px; width: 100%; border-radius: 8px;" class="mb-2"></div>
+                    <input type="hidden" asp-for="ShopLat" id="shopLat" name="ShopLat" />
+                    <input type="hidden" asp-for="ShopLng" id="shopLng" name="ShopLng" />
+                </div>
+
+                <!-- Home Address Block -->
+                <div id="homeAddressBlock" class="mt-3 p-3 border rounded shadow-sm bg-white" style="display:none;">
+                    <label class="fw-bold mb-2">Home Address</label>
+                    <div class="input-group mb-2">
+                        <input type="text" asp-for="HomeAddressInput" id="homeAddressInput" name="HomeAddressInput" class="form-control" placeholder="Home address type karein...">
+                        <button type="button" class="btn btn-primary" onclick="searchAddress('Home Service')">Search</button>
+                    </div>
+                    <p class="small text-muted">Pin drag karein ya address search karein:</p>
+                    <div id="mapHome" style="height: 250px; width: 100%; border-radius: 8px;" class="mb-2"></div>
+                    <input type="hidden" asp-for="HomeLat" id="homeLat" name="HomeLat" />
+                    <input type="hidden" asp-for="HomeLng" id="homeLng" name="HomeLng" />
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Available Days</label>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var day in new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" })
+                    {
+                        <label class="btn btn-outline-warning btn-sm text-dark">
+                            <input type="checkbox" name="chkDays" value="@day" class="me-1"> @day
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label class="form-label">Start Time</label>
+                    <input type="time" asp-for="StartTime" name="StartTime" class="form-control" />
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label class="form-label">End Time</label>
+                    <input type="time" asp-for="EndTime" name="EndTime" class="form-control" />
+                </div>
+            </div>
+
+            <div class="agreement-box">
+                <input type="checkbox" id="registerAgreeCheck" onchange="toggleSubmitButton()">
+                <label for="registerAgreeCheck">I agree to the Terms & Conditions.</label>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-register" disabled>Submit for Approval</button>
+        </form>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let savedTypes = document.getElementById("hfSelectedServiceTypes");
+            if (savedTypes && savedTypes.value) {
+                types = savedTypes.value.split(", ").filter(t => t !== "");
+                renderTypes();
+            }
+        });
+
+        let services = [];
+        let types = [];
+
+        function toggleSubmitButton() {
+            let btn = document.getElementById("submitBtn");
+            let chk = document.getElementById("registerAgreeCheck");
+            if (btn && chk) {
+                btn.disabled = !chk.checked;
+            }
+        }
+
+        function showPreview(input, containerId, selectId) {
+            if (input.files && input.files[0]) {
+                let reader = new FileReader();
+                reader.onload = function (e) {
+                    let container = document.getElementById(containerId);
+                    if (container) {
+                        container.innerHTML = `
+                        <div class="preview-wrapper"><img src="${e.target.result}" class="img-preview" style="max-width:100px; max-height:100px; margin-top:5px;"><button type="button" class="btn-remove-preview btn btn-sm btn-danger ms-2" onclick="removePreview(this, '${input.id}', '${selectId}')">✖ Remove</button></div>`;
+                    }
+                    let uploadBox = input.closest('.upload-box');
+                    if (uploadBox) uploadBox.style.display = "block"; // Box ko visible rakhein taake preview ke sath manage ho sake
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removePreview(btn, inputId, selectId) {
+            let inputEl = document.getElementById(inputId);
+            if (inputEl) inputEl.value = "";
+
+            let wrapper = btn.closest('.preview-wrapper');
+            if (wrapper) wrapper.remove();
+
+            let selectEl = document.getElementById(selectId);
+            if (selectEl) selectEl.value = "";
+
+            if (inputEl) {
+                let uploadBox = inputEl.closest('.upload-box');
+                if (uploadBox) uploadBox.style.display = "none";
+            }
+        }
+
+        function addService(val) {
+            if (!val) return;
+            if (services.length < 3 && !services.includes(val)) {
+                services.push(val);
+                renderServices();
+            } else if (services.includes(val)) {
+                alert("Service already added!");
+            } else {
+                alert("Max 3 services allowed.");
+            }
+        }
+
+        function removeService(i) {
+            services.splice(i, 1);
+            renderServices();
+        }
+
+        function renderServices() {
+            let serviceBox = document.getElementById("serviceBox");
+            if (!serviceBox) return;
+
+            serviceBox.innerHTML = services.map((s, i) => `
+            <div class="p-3 border mt-2 rounded-3 bg-light" style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="flex-grow: 1; margin-right: 10px;">
+                    <strong>${s}</strong>
+                    <input type="number" name="ExperienceList" placeholder="Years of Experience" class="exp-input form-control mt-1" required min="0">
+                </div>
+                <span onclick="removeService(${i})" style="cursor:pointer; color:red; font-weight:bold; font-size: 1.2rem;">✖</span>
+            </div>`).join('');
+        }
+
+        function addType(val) {
+            if (!val) return;
+            if (!types.includes(val)) {
+                types.push(val);
+                renderTypes();
+            }
+        }
+
+        function removeType(i) {
+            types.splice(i, 1);
+            renderTypes();
+        }
+
+        var mapShop = null;
+        var mapHome = null;
+
+        function initMap(type) {
+            let latId = (type === 'Shop Service') ? 'shopLat' : 'homeLat';
+            let lngId = (type === 'Shop Service') ? 'shopLng' : 'homeLng';
+
+            if (type === 'Shop Service' && !mapShop && document.getElementById('mapShop')) {
+                mapShop = L.map('mapShop').setView([33.6844, 73.0479], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapShop);
+                var marker = L.marker([33.6844, 73.0479], { draggable: true }).addTo(mapShop);
+
+                document.getElementById(latId).value = 33.6844;
+                document.getElementById(lngId).value = 73.0479;
+
+                marker.on('dragend', function(e) {
+                    document.getElementById(latId).value = e.target.getLatLng().lat;
+                    document.getElementById(lngId).value = e.target.getLatLng().lng;
+                });
+            } else if (type === 'Home Service' && !mapHome && document.getElementById('mapHome')) {
+                mapHome = L.map('mapHome').setView([33.6844, 73.0479], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapHome);
+                var marker = L.marker([33.6844, 73.0479], { draggable: true }).addTo(mapHome);
+
+                document.getElementById(latId).value = 33.6844;
+                document.getElementById(lngId).value = 73.0479;
+
+                marker.on('dragend', function(e) {
+                    document.getElementById(latId).value = e.target.getLatLng().lat;
+                    document.getElementById(lngId).value = e.target.getLatLng().lng;
+                });
+            }
+        }
+
+        function searchAddress(type) {
+            let isShop = (type === 'Shop Service');
+            let addressInputId = isShop ? "shopAddressInput" : "homeAddressInput";
+            let latInputId = isShop ? "shopLat" : "homeLat";
+            let lngInputId = isShop ? "shopLng" : "homeLng";
+            let mapObj = isShop ? mapShop : mapHome;
+
+            let addressField = document.getElementById(addressInputId);
+            if (!addressField || !addressField.value) return alert("Pehle address type karein!");
+
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(addressField.value)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.length > 0) {
+                    let lat = parseFloat(data[0].lat);
+                    let lng = parseFloat(data[0].lon);
+
+                    if (mapObj) mapObj.setView([lat, lng], 16);
+
+                    document.getElementById(latInputId).value = lat;
+                    document.getElementById(lngInputId).value = lng;
+                    addressField.value = data[0].display_name;
+
+                    if (window[isShop ? 'shopMarker' : 'homeMarker']) {
+                        window[isShop ? 'shopMarker' : 'homeMarker'].remove();
+                    }
+                    if (mapObj) {
+                        let newMarker = L.marker([lat, lng], { draggable: true }).addTo(mapObj);
+                        newMarker.on('dragend', function(e) {
+                            document.getElementById(latInputId).value = e.target.getLatLng().lat;
+                            document.getElementById(lngInputId).value = e.target.getLatLng().lng;
+                        });
+                        if (isShop) window.shopMarker = newMarker;
+                        else window.homeMarker = newMarker;
+                    }
+                } else {
+                    alert("Address nahi mila.");
+                }
+            })
+            .catch(err => {
+                console.error('Geocoding error:', err);
+                alert("Address search karne mein masla aaya.");
+            });
+        }
+
+        function renderTypes() {
+            let typeBox = document.getElementById("typeBox");
+            if (typeBox) {
+                typeBox.innerHTML = types.map((t, i) => `
+                <span class="badge bg-secondary p-2 m-1">
+                    ${t}
+                    <span style="cursor:pointer" onclick="removeType(${i})">×</span>
+                </span>`).join('');
+            }
+
+            let shopBlock = document.getElementById("shopAddressBlock");
+            if (shopBlock) {
+                if (types.includes("Shop Service")) {
+                    shopBlock.style.display = "block";
+                    initMap("Shop Service");
+                    setTimeout(() => { if (mapShop) mapShop.invalidateSize(); }, 300);
+                } else {
+                    shopBlock.style.display = "none";
+                    document.getElementById("shopAddressInput").value = "";
+                    document.getElementById("shopLat").value = "";
+                    document.getElementById("shopLng").value = "";
+                }
+            }
+
+            let homeBlock = document.getElementById("homeAddressBlock");
+            if (homeBlock) {
+                if (types.includes("Home Service")) {
+                    homeBlock.style.display = "block";
+                    initMap("Home Service");
+                    setTimeout(() => { if (mapHome) mapHome.invalidateSize(); }, 300);
+                } else {
+                    homeBlock.style.display = "none";
+                    document.getElementById("homeAddressInput").value = "";
+                    document.getElementById("homeLat").value = "";
+                    document.getElementById("homeLng").value = "";
+                }
+            }
+        }
+
+        function handleDocSelection(type) {
+            let selectId = (type === 'identity') ? "identityDocSelect" : "verifyDocSelect";
+            let select = document.getElementById(selectId);
+            if (select && select.value) {
+                let box = document.getElementById("box-" + select.value);
+                if (box) box.style.display = "block";
+            }
+        }
+
+        function formatCNIC(input) {
+            let val = input.value.replace(/\D/g, '');
+            if (val.length > 5 && val.length <= 12) {
+                input.value = val.substring(0, 5) + '-' + val.substring(5);
+            } else if (val.length > 12) {
+                input.value = val.substring(0, 5) + '-' + val.substring(5, 12) + '-' + val.substring(12, 13);
+            }
+        }
+
+        function formatPhone(input) {
+            if (!input.value.startsWith('+92')) input.value = '+92';
+            input.value = input.value.replace(/[^0-9+]/g, '');
+            if (input.value.length > 13) input.value = input.value.substring(0, 13);
+        }
+
+        function validateVideo(input) {
+            if (input.files[0] && input.files[0].size > 20 * 1024 * 1024) {
+                alert("Video must be less than 20MB.");
+                input.value = "";
+            }
+        }
+
+        // Form Submit Interceptor
+        let regForm = document.getElementById("registerForm");
+        if (regForm) {
+            regForm.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                if (!services || services.length === 0) {
+                    alert("Please add at least one service.");
+                    return false;
+                }
+
+                let expInputs = document.querySelectorAll('.exp-input');
+                for (let input of expInputs) {
+                    if (!input.value || input.value.trim() === "") {
+                        alert("Experience is required for all selected services.");
+                        input.scrollIntoView({ behavior: 'smooth' });
+                        return false;
+                    }
+                }
+
+                if (!types || types.length === 0) {
+                    alert("Please select at least one service type (Shop or Home).");
+                    return false;
+                }
+
+                // Check Shop Service Requirements
+                let shopAddrInput = document.getElementById("shopAddressInput");
+                let shopLatInput = document.getElementById("shopLat");
+                if (types.includes("Shop Service")) {
+                    if (!shopAddrInput.value || !shopLatInput.value) {
+                        alert("Shop Address and GPS Location are mandatory for Shop Services.");
+                        shopAddrInput.scrollIntoView({ behavior: 'smooth' });
+                        return false;
+                    }
+                } else {
+                    shopAddrInput.value = "";
+                    shopLatInput.value = "";
+                    document.getElementById("shopLng").value = "";
+                }
+
+                // Check Home Service Requirements
+                let homeAddrInput = document.getElementById("homeAddressInput");
+                let homeLatInput = document.getElementById("homeLat");
+                if (types.includes("Home Service")) {
+                    if (!homeAddrInput.value || !homeLatInput.value) {
+                        alert("Home Address and GPS Location are mandatory for Home Services.");
+                        homeAddrInput.scrollIntoView({ behavior: 'smooth' });
+                        return false;
+                    }
+                } else {
+                    homeAddrInput.value = "";
+                    homeLatInput.value = "";
+                    document.getElementById("homeLng").value = "";
+                }
+
+                // Assign values to hidden fields before posting
+                document.getElementById("hfSelectedServices").value = services.join(", ");
+                document.getElementById("hfSelectedServiceTypes").value = types.join(", ");
+                document.getElementById("hfExperienceList").value = Array.from(expInputs).map(i => i.value).join(", ");
+
+                let selectedDays = Array.from(document.querySelectorAll("input[name='chkDays']:checked")).map(d => d.value).join(", ");
+                document.getElementById("hiddenAvailableDays").value = selectedDays;
+
+                let formData = new FormData(this);
+
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.href = data.redirectUrl;
+                    } else {
+                        alert("Error: " + (data.message || "Validation failed"));
+                        console.log(data.details);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert("An unexpected system error occurred.");
+                });
+            });
+        }
+    </script>
+</body>
+</html>

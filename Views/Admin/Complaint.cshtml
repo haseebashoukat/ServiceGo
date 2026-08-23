@@ -1,0 +1,769 @@
+﻿@model IEnumerable<ServiceGo.Models.ComplaintModel>
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>ServicesGo - Complaints Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        /* ================= GLOBAL RESET ================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            display: flex;
+            overflow-x: hidden;
+            flex-direction: column;
+        }
+
+        /* ================= TOP NAVBAR ================= */
+        .top-navbar {
+            display: flex;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(135deg, #ffb45e, #ff7f36);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 150;
+            padding: 0 20px;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .menu-toggle-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .navbar-brand-center {
+            font-size: 18px;
+            font-weight: 700;
+            flex-grow: 1;
+            text-align: center;
+            margin-right: 22px;
+        }
+
+        /* ================= SIDEBAR BASE ================= */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: linear-gradient(180deg, #ffb45e, #ff7f36);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 25px 0;
+            z-index: 200;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 190;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 25px;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+            .brand img {
+                width: 36px;
+                border-radius: 4px;
+            }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+            .sidebar ul li {
+                width: 100%;
+                display: block;
+            }
+
+                .sidebar ul li a,
+                .sidebar .dropdown-toggle {
+                    display: flex !important;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding: 14px 25px;
+                    color: white;
+                    text-decoration: none;
+                    font-size: 15px;
+                    opacity: 0.9;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                    width: 100%;
+                    box-sizing: border-box;
+                }
+
+        .toggle-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar ul li a i,
+        .sidebar .toggle-left i {
+            width: 20px;
+            margin-right: 12px;
+            text-align: center;
+        }
+
+        .sidebar ul li a:hover,
+        .sidebar .dropdown-toggle:hover {
+            background: rgba(255, 255, 255, 0.15);
+            opacity: 1;
+        }
+
+        /* ================= DROPDOWN MECHANISM ================= */
+        .dropdown-item {
+            position: relative;
+        }
+
+        .arrow-icon {
+            font-size: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .submenu {
+            list-style: none;
+            background: rgba(0, 0, 0, 0.08);
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out;
+            padding: 0;
+        }
+
+            .submenu li {
+                display: block;
+                width: 100%;
+            }
+
+                .submenu li a {
+                    display: block !important;
+                    padding: 10px 25px 10px 57px !important;
+                    font-size: 14px;
+                    opacity: 0.85;
+                }
+
+        .dropdown-item.open .submenu {
+            max-height: 160px;
+        }
+
+        .dropdown-item.open .arrow-icon {
+            transform: rotate(180deg);
+        }
+
+        .logout a {
+            display: flex;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+            opacity: 0.9;
+            padding: 0 25px;
+        }
+
+            .logout a i {
+                width: 20px;
+                margin-right: 12px;
+            }
+
+        .logout {
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* ================= MAIN CONTENT AREA ================= */
+        .main-content {
+            margin-top: 60px;
+            padding: 20px;
+            width: 100%;
+            min-height: calc(100vh - 60px);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .page-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 600;
+            color: #222;
+        }
+
+        .search-container {
+            display: flex;
+            width: 320px;
+            position: relative;
+        }
+
+            .search-container input {
+                width: 100%;
+                padding: 12px 15px 12px 40px;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                font-size: 14px;
+                outline: none;
+                background: white;
+                transition: border-color 0.2s;
+            }
+
+                .search-container input:focus {
+                    border-color: #ff7f36;
+                }
+
+            .search-container i {
+                position: absolute;
+                left: 15px;
+                top: 16px;
+                color: #94a3b8;
+            }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+            .tab-btn.active {
+                background: #ff7f36;
+                color: white;
+                border-color: #ff7f36;
+            }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 10px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.02);
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: 16px;
+            border-bottom: 2px solid #edf2f7;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px;
+            color: #334155;
+            font-size: 14px;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-view {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+            .btn-view:hover {
+                background: #bae6fd;
+            }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .badge-cust-type {
+            background: #eff6ff;
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        .badge-prov-type {
+            background: #fdf2f8;
+            color: #db2777;
+            font-weight: 600;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #d97706;
+            font-weight: 600;
+        }
+
+        /* ================= MODAL ================= */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 35px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 95%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-close-x {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 22px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: color 0.2s;
+            z-index: 10;
+        }
+
+            .modal-close-x:hover {
+                color: #475569;
+            }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1e293b;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .pop-row {
+            display: flex !important;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 14px 0 !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+        }
+
+        .pop-label {
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            color: #475569 !important;
+            width: 45% !important;
+            text-align: left !important;
+        }
+
+        .pop-value {
+            font-size: 14px !important;
+            color: #1e293b !important;
+            width: 55% !important;
+            text-align: right !important;
+        }
+
+        .pop-description-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+            text-align: left !important;
+            width: 100% !important;
+            font-style: italic;
+            display: block !important;
+        }
+
+        .pop-footer-buttons {
+            display: flex !important;
+            justify-content: center !important;
+            gap: 12px !important;
+            margin-top: 35px !important;
+            width: 100% !important;
+        }
+
+        .pop-btn-success, .pop-btn-warning, .pop-btn-block {
+            padding: 11px 18px !important;
+            border-radius: 6px !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            border: none !important;
+            cursor: pointer !important;
+            flex: 1 !important;
+            text-align: center !important;
+        }
+
+        .pop-btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .pop-btn-warning {
+            background: #eab308;
+            color: white;
+        }
+
+        .pop-btn-block {
+            background: #dc2626;
+            color: white;
+        }
+
+        @@media (min-width: 993px) {
+            body
+
+        {
+            flex-direction: row;
+        }
+
+        .sidebar {
+            transform: translateX(0);
+        }
+
+        .main-content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            margin-top: 0;
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        .menu-toggle-btn, .top-navbar {
+            display: none;
+        }
+
+        }
+
+        @@media (max-width: 992px) {
+            .sidebar
+
+        {
+            transform: translateX(-100%);
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .main-content {
+            margin-left: 0;
+            width: 100%;
+            padding: 25px 15px;
+        }
+
+        .page-header-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .search-container {
+            width: 100%;
+        }
+
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-navbar">
+        <button class="menu-toggle-btn" id="menuToggleBtn">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="navbar-brand-center">ServicesGo</div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="sidebar" id="sidebarPanel">
+        <div>
+            <div class="brand">
+                <img src="/images/logoimage.jpeg" alt="SG" />
+                <span>ServicesGo</span>
+            </div>
+
+            <ul>
+                <li><a href="/Admin/Dashboard"><span class="toggle-left"><i class="fa-solid fa-house"></i><span>Dashboard</span></span></a></li>
+                <li class="dropdown-item">
+                    <div class="dropdown-toggle">
+                        <div class="toggle-left"><i class="fa-solid fa-users"></i><span>Customers</span></div>
+                        <i class="fa-solid fa-chevron-down arrow-icon"></i>
+                    </div>
+                    <ul class="submenu">
+                        <li><a href="/Admin/ActiveCustomers">Active</a></li>
+                        <li><a href="/Admin/BlockedCustomers">Blocked</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown-item">
+                    <div class="dropdown-toggle">
+                        <div class="toggle-left"><i class="fa-solid fa-user-gear"></i><span>Service Providers</span></div>
+                        <i class="fa-solid fa-chevron-down arrow-icon"></i>
+                    </div>
+                    <ul class="submenu">
+                        <li><a href="/Admin/ActiveProviders">Active</a></li>
+                        <li><a href="/Admin/PendingProviders">Pending</a></li>
+                        <li><a href="/Admin/BlockedProviders">Blocked</a></li>
+                    </ul>
+                </li>
+                <li><a href="/Admin/Complaint" class="active-link"><span class="toggle-left"><i class="fa-solid fa-triangle-exclamation"></i><span>Complaints</span></span></a></li>
+                <li><a href="/Admin/WalletRequests"><span class="toggle-left"><i class="fa-solid fa-wallet"></i><span>Wallet Requests</span></span></a></li>
+                <li><a href="/Admin/Setting"><span class="toggle-left"><i class="fa-solid fa-gear"></i><span>Setting</span></span></a></li>
+            </ul>
+        </div>
+
+        <div class="logout">
+            <a href="#"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header-row">
+            <h1 class="page-title">Active Complaints</h1>
+            <div class="search-container">
+                <input type="text" id="complaintSearchInput" onkeyup="filterComplaintTable()" placeholder="Search by ID, Name or Issue...">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+        </div>
+
+        <div class="filter-tabs">
+            <button class="tab-btn active" onclick="filterType('All', this)">All Complaints</button>
+            <button class="tab-btn" onclick="filterType('Customer vs Provider', this)">Customer vs Provider</button>
+            <button class="tab-btn" onclick="filterType('Provider vs Customer', this)">Provider vs Customer</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Type</th>
+                        <th>Involved Parties</th>
+                        <th>Issue Title</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="complaintTableBody">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            var badgeClass = item.ComplaintType == "Customer vs Provider" ? "badge-cust-type" : "badge-prov-type";
+
+                            // Determine jo naam aur ID table mein show karni hai
+                            string reportedUserDisplay = item.ComplaintType == "Customer vs Provider"
+                            ? $"{item.ProviderName} (Prov ID: {item.ProviderId})"
+                            : $"{item.CustomerName} (Cust ID: {item.CustomerId})";
+
+                            <tr data-type="@item.ComplaintType">
+                                <td>@item.ComplaintId</td>
+                                <td><span class="badge @badgeClass">@item.ComplaintType</span></td>
+                                <td>@reportedUserDisplay</td>
+                                <td>@item.OtherIssue</td>
+                                <td>@item.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <button class="btn btn-view" onclick="openComplaintModal('@item.ComplaintId', '@item.ComplaintType', '@(item.ComplaintType == "Customer vs Provider" ? item.ProviderId : item.CustomerId)', '@(item.ComplaintType == "Customer vs Provider" ? item.ProviderName : item.CustomerName)', '@item.OtherIssue', '@item.ComplaintDetails')">
+                                        <i class="fa-solid fa-eye"></i> Details
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #94a3b8; padding: 30px;">No complaints found in the database.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ACTION DETAILS MODAL POPUP -->
+    <div id="complaintDetailsModal" class="modal">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark modal-close-x" onclick="closeComplaintModal()"></i>
+            <h2 class="modal-title" id="popModalHeading">Complaint Action Panel</h2>
+
+            <div class="pop-row">
+                <span class="pop-label">Complaint ID</span>
+                <span class="pop-value" id="popCompId">N/A</span>
+            </div>
+            <div class="pop-row">
+                <span class="pop-label" style="color: #dc2626;">Target User ID</span>
+                <span class="pop-value" id="popTargetId" style="font-weight: 600; color: #dc2626;">N/A</span>
+            </div>
+            <div class="pop-row">
+                <span class="pop-label">Target User Name</span>
+                <span class="pop-value" id="popTargetName">N/A</span>
+            </div>
+            <div class="pop-row">
+                <span class="pop-label">Issue Title</span>
+                <span class="pop-value" id="popIssueTitle" style="color: #c2410c; font-weight: 500;">N/A</span>
+            </div>
+
+            <div style="padding: 14px 0; border-bottom: none; display: flex; flex-direction: column;">
+                <span class="pop-label" style="width: 100%;">Complaint Details:</span>
+                <div class="pop-value pop-description-box" id="popDescription">N/A</div>
+            </div>
+
+            <div class="pop-footer-buttons">
+                <button class="pop-btn-success" onclick="alert('Complaint marked as Resolved!')"><i class="fa-solid fa-check"></i> Mark Resolved</button>
+                <button class="pop-btn-warning" onclick="alert('Warning notice dispatched!')">Send Warning</button>
+                <button class="pop-btn-block" onclick="alert('User account restricted!')">Block User</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const dropdownToggles = document.querySelectorAll(".dropdown-toggle");
+            dropdownToggles.forEach(toggle => {
+                toggle.addEventListener("click", function () {
+                    this.parentElement.classList.toggle("open");
+                });
+            });
+
+            const menuToggleBtn = document.getElementById("menuToggleBtn");
+            const sidebarPanel = document.getElementById("sidebarPanel");
+            const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+            function toggleMobileSidebar() {
+                sidebarPanel.classList.toggle("active");
+                sidebarOverlay.style.display = sidebarPanel.classList.contains("active") ? "block" : "none";
+            }
+
+            if (menuToggleBtn && sidebarPanel && sidebarOverlay) {
+                menuToggleBtn.addEventListener("click", toggleMobileSidebar);
+                sidebarOverlay.addEventListener("click", toggleMobileSidebar);
+            }
+        });
+
+        function filterType(type, button) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+
+            document.querySelectorAll('#complaintTableBody tr').forEach(row => {
+                const rowType = row.getAttribute('data-type');
+                if(rowType) {
+                    row.style.display = (type === 'All' || rowType === type) ? "" : "none";
+                }
+            });
+        }
+
+        function filterComplaintTable() {
+            var filter = document.getElementById("complaintSearchInput").value.toUpperCase();
+            var tr = document.getElementById("complaintTableBody").getElementsByTagName("tr");
+
+            for (var i = 0; i < tr.length; i++) {
+                var txt = tr[i].textContent || tr[i].innerText;
+                tr[i].style.display = txt.toUpperCase().indexOf(filter) > -1 ? "" : "none";
+            }
+        }
+
+        function openComplaintModal(compId, compType, targetId, targetName, title, description) {
+            document.getElementById("popCompId").innerText = compId;
+            document.getElementById("popTargetId").innerText = targetId;
+            document.getElementById("popTargetName").innerText = targetName;
+            document.getElementById("popIssueTitle").innerText = title;
+            document.getElementById("popDescription").innerText = '"' + description + '"';
+            document.getElementById("popModalHeading").innerText = "Action Panel (" + compType + ")";
+
+            document.getElementById("complaintDetailsModal").style.display = "flex";
+        }
+
+        function closeComplaintModal() {
+            document.getElementById("complaintDetailsModal").style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById("complaintDetailsModal");
+            if (modal && event.target == modal) modal.style.display = "none";
+        }
+    </script>
+</body>
+</html>

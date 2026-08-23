@@ -1,0 +1,215 @@
+﻿
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    background-color: #f2f2f2;
+    overflow-x: hidden;
+}
+
+/* ===== MOBILE MENU BUTTON ===== */
+.mobile-menu-btn {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 2000;
+    background: #f0ad4e;
+    border: none;
+    color: #fff;
+    font-size: 1.8rem;
+    padding: 8px 12px;
+    border-radius: 10px;
+    display: none;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 80px;
+    height: 100vh;
+    background-color: #d97600;
+    transition: width 0.3s ease, left 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1500;
+}
+
+    .sidebar:hover {
+        width: 240px;
+    }
+
+    .sidebar img.logo {
+        width: 60px;
+        height: 60px;
+        margin: 20px 0;
+        border-radius: 10%;
+        background: #fff;
+        cursor: pointer;
+        object-fit: contain;
+        border: 2px solid #fff;
+        transition: transform 0.3s;
+    }
+
+        .sidebar img.logo:hover {
+            transform: scale(1.05);
+        }
+
+    .sidebar .nav {
+        width: 100%;
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+        .sidebar .nav a {
+            display: flex;
+            align-items: center;
+            color: #fff;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 10px;
+            width: 90%;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+        }
+
+            .sidebar .nav a i {
+                font-size: 1.4rem;
+                margin-right: 15px;
+            }
+
+            .sidebar .nav a.active {
+                background-color: #ffb74d;
+                font-weight: 600;
+            }
+
+        .sidebar .nav span {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+    .sidebar:hover .nav span {
+        opacity: 1;
+    }
+
+/* ===== MAIN ===== */
+.main {
+    margin-left: 80px;
+    transition: margin-left 0.3s ease;
+    padding: 40px;
+}
+
+.sidebar:hover ~ .main {
+    margin-left: 240px;
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .mobile-menu-btn {
+        display: block;
+    }
+
+    .sidebar {
+        left: -240px;
+        width: 240px;
+    }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+    .main {
+        margin-left: 0;
+        padding: 20px;
+        transition: none;
+    }
+}
+.sidebar.active .nav span {
+    opacity: 1 !important; /* mobile par text dikhai dene ke liye */
+}
+
+
+/* ===== PROFILE CARD ===== */
+.profile-card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+    .profile-card img {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        border: 3px solid #f0ad4e;
+        object-fit: cover;
+        margin-right: 15px;
+    }
+
+/* ===== REQUEST CARDS ===== */
+.request-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+
+.request-card {
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    padding: 20px;
+    width: 100%;
+    max-width: 360px;
+    transition: 0.3s;
+}
+
+    .request-card:hover {
+        transform: translateY(-3px);
+        border-left: 6px solid #f0ad4e;
+        box-shadow: 0 6px 20px rgba(240,173,78,0.3);
+    }
+
+    .request-card h5 {
+        text-align: center;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .request-card .btn-view, .request-card .btn-cancel, .request-card .btn-reschedule,
+    .request-card .btn-rate, .request-card .btn-accept, .request-card .btn-reject {
+        background-color: #f39c12;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        margin-top: 5px;
+        width: 100%;
+    }
+
+        .request-card .btn-view:hover, .request-card .btn-cancel:hover,
+        .request-card .btn-reschedule:hover, .request-card .btn-rate:hover,
+        .request-card .btn-accept:hover, .request-card .btn-reject:hover {
+            background-color: #e67e22;
+        }
+
+.load-more {
+    background: #d97600;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+    cursor: pointer;
+    display: block;
+    margin: 20px auto;
+}
+
+

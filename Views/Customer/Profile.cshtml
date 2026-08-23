@@ -1,0 +1,546 @@
+﻿@model ServiceGo.Models.CustomerProfileViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer - Profile</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="icon" href="@Url.Content("~/images/Logo.png")" type="image/x-icon">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f2f2f2;
+            overflow-x: hidden;
+            margin: 0;
+            display: flex;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 100vh;
+            background-color: #d97600;
+            transition: width 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 100;
+        }
+
+            .sidebar:hover {
+                width: 240px;
+                box-shadow: 4px 0 25px rgba(240, 173, 78, 0.5);
+            }
+
+            .sidebar img.logo {
+                width: 60px;
+                height: 60px;
+                margin: 20px 0;
+                background: #fff;
+                border-radius: 10%;
+                object-fit: contain;
+                border: 2px solid #fff;
+                cursor: pointer;
+            }
+
+            .sidebar .nav {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+                .sidebar .nav a {
+                    display: flex;
+                    align-items: center;
+                    color: #fff;
+                    padding: 12px 20px;
+                    text-decoration: none;
+                    border-radius: 10px;
+                    width: 90%;
+                    margin-bottom: 5px;
+                    transition: 0.2s;
+                }
+
+                    .sidebar .nav a i {
+                        font-size: 1.4rem;
+                        margin-right: 15px;
+                    }
+
+                .sidebar .nav span {
+                    opacity: 0;
+                    white-space: nowrap;
+                    transition: opacity 0.2s ease;
+                }
+
+            .sidebar:hover .nav span {
+                opacity: 1;
+            }
+
+            .sidebar .nav a.active, .sidebar .nav a:hover {
+                background-color: #ffb74d !important;
+                color: #fff !important;
+                font-weight: 600;
+            }
+
+        /* --- MAIN CONTENT --- */
+        .main {
+            margin-left: 80px;
+            padding: 40px;
+            transition: margin-left 0.3s ease;
+            flex-grow: 1;
+            width: calc(100vw - 80px);
+        }
+
+        .sidebar:hover ~ .main {
+            margin-left: 240px;
+        }
+
+        .profile-card {
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 40px;
+            max-width: 700px;
+            margin: auto;
+            position: relative;
+        }
+
+        /* Profile Image Styling */
+        .profile-img-container {
+            text-align: center;
+            position: relative;
+            width: 130px;
+            margin: 0 auto 30px auto;
+        }
+
+        .profile-img {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 4px solid #f0ad4e;
+            object-fit: cover;
+        }
+
+        .img-edit-btn {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: #d97600;
+            color: #fff;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid #fff;
+        }
+
+        /* Field Containers */
+        .field-container {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .field-label {
+            font-weight: 600;
+            color: #555;
+            width: 150px;
+        }
+
+        .field-value {
+            color: #333;
+            font-size: 16px;
+            flex-grow: 1;
+        }
+
+        .field-input {
+            display: none;
+            width: 100%;
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .edit-field-btn {
+            color: #d97600;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: 0.2s;
+        }
+
+            .edit-field-btn:hover {
+                color: #ffb74d;
+            }
+
+        .save-btn {
+            background: #d97600;
+            color: #fff;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 30px;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+            .save-btn:hover {
+                background: #ffb74d;
+            }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        /* Responsive Mobile Top Header */
+        .mobile-top {
+            display: none;
+            background: #fff;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 200;
+            padding: 10px 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .mobile-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 100px 20px 20px 20px;
+                width: 100vw;
+            }
+
+            .field-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .field-label {
+                margin-bottom: 5px;
+            }
+        }
+
+        .map-preview-box {
+            margin-top: 15px;
+            border: 2px solid #ffb74d;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .mobile-top .dropdown-menu {
+            width: 160px !important;
+            min-width: 160px !important;
+            padding: 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .mobile-top .dropdown-item {
+            padding: 10px 16px;
+            font-size: 16px;
+            line-height: 1.3;
+        }
+
+        .mobile-top .dropdown-divider {
+            margin: 0;
+        }
+
+        /* Hover */
+        .dropdown-menu .dropdown-item:hover {
+            background-color: #f5e8d1 !important;
+            color: #e68a00 !important;
+        }
+
+        /* Clicked / Active */
+        .dropdown-menu .dropdown-item:active,
+        .dropdown-menu .dropdown-item.active {
+            background-color: #f5e8d1 !important;
+            color: #e68a00 !important;
+            font-weight: 600;
+        }
+
+        /* Focus (Bootstrap blue remove) */
+        .dropdown-menu .dropdown-item:focus {
+            background-color: #f5e8d1 !important;
+            color: #e68a00 !important;
+            box-shadow: none !important;
+        }
+
+        /* Remove blue tap highlight on mobile */
+        .dropdown-item {
+            -webkit-tap-highlight-color: transparent;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <img src="@Url.Content("~/images/Logo.png")" class="logo" onclick="window.location.href='@Url.Action("CusDashboard", "Customer")'">
+        <div class="nav">
+            <a href="@Url.Action("CusDashboard", "Customer")"><i class="bi bi-house-door"></i><span>Dashboard</span></a>
+            <a href="@Url.Action("Profile", "Customer")" class="active"><i class="bi bi-person"></i><span>Profile</span></a>
+            <a href="@Url.Action("History", "Customer")"><i class="bi bi-clock-history"></i><span>History</span></a>
+            <a href="@Url.Action("Messages", "Customer")"><i class="bi bi-chat-dots"></i><span>Messages</span></a>
+            <a href="@Url.Action("Notifications", "Customer")"><i class="bi bi-bell"></i><span>Notifications</span></a>
+            <a href="@Url.Action("Complaint", "Customer")"><i class="bi bi-exclamation-circle"></i><span>Complaints</span></a>
+            <a href="@Url.Action("Logout", "Customer")"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>
+        </div>
+    </div>
+
+    <div class="mobile-top">
+        <img src="@Url.Content("~/images/Logo.png")"
+             width="40" height="40"
+             onclick="window.location.href='@Url.Action("Index", "Home")'">
+
+        <div class="dropdown">
+            <button class="btn p-0 border-0 bg-transparent"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false">
+
+                <img src="@Url.Content(string.IsNullOrEmpty(Model.ProfileImage) ? "~/images/profile icon.png" : Model.ProfileImage)"
+                     class="rounded-circle"
+                     width="40"
+                     height="40"
+                     style="border:2px solid #f0ad4e; object-fit: cover;">
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li>
+                    <a class="dropdown-item" href="@Url.Action("CusDashboard", "Customer")">
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item active" href="@Url.Action("Profile", "Customer")">
+                        Profile
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="@Url.Action("History", "Customer")">
+                        History
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="@Url.Action("Messages", "Customer")">
+                        Messages
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="@Url.Action("Notifications", "Customer")">
+                        Notifications
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="@Url.Action("Complaint", "Customer")">
+                        Complaints
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item text-danger"
+                       href="@Url.Action("Logout", "Customer")">
+                        Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="profile-card">
+            <h3 class="text-center fw-bold mb-4">Account Settings</h3>
+
+            <div class="profile-img-container">
+                <img src="@Url.Content(string.IsNullOrEmpty(Model.ProfileImage) ? "~/images/profile icon.png" : Model.ProfileImage)" class="profile-img" id="profileImg">
+                <span class="img-edit-btn" onclick="editImage()"><i class="bi bi-camera"></i></span>
+            </div>
+
+            <div class="field-container">
+                <span class="field-label">Customer ID:</span>
+                <span class="field-value">@Model.CustomerId</span>
+            </div>
+
+            <div class="field-container">
+                <span class="field-label">Name:</span>
+                <span class="field-value" id="nameDisplay">@Model.Name</span>
+                <input type="text" class="field-input" id="nameInput" value="@Model.Name">
+                <span class="edit-field-btn" onclick="editField('name')"><i class="bi bi-pencil"></i></span>
+            </div>
+
+            <div class="field-container">
+                <span class="field-label">Email:</span>
+                <span class="field-value" id="emailDisplay">@Model.Email</span>
+                <input type="email" class="field-input" id="emailInput" value="@Model.Email">
+                <span class="edit-field-btn" onclick="editField('email')"><i class="bi bi-pencil"></i></span>
+            </div>
+
+            <div class="field-container">
+                <span class="field-label">Phone:</span>
+                <span class="field-value" id="phoneDisplay">@Model.Phone</span>
+                <input type="text" class="field-input" id="phoneInput" value="@Model.Phone">
+                <span class="edit-field-btn" onclick="editField('phone')"><i class="bi bi-pencil"></i></span>
+            </div>
+
+            <div class="field-container">
+                <span class="field-label">Address:</span>
+                <span class="field-value" id="addressDisplay">@Model.Address</span>
+                <input type="text" class="field-input" id="addressInput" value="@Model.Address">
+                <span class="edit-field-btn" onclick="editField('address')">
+                    <i class="bi bi-pencil"></i>
+                </span>
+            </div>
+
+            <div class="field-container">
+                <span class="field-label">Current Location:</span>
+                <span class="field-value" id="liveAddressDisplay">
+                    Location not fetched
+                </span>
+                <button type="button" onclick="fetchLiveLocation()"
+                        class="btn btn-sm btn-warning ms-2">
+                    <i class="bi bi-geo-alt-fill"></i> Get Live Location
+                </button>
+            </div>
+
+            <div class="map-preview-box mt-3">
+                <iframe id="customerMap"
+                        style="width: 100%;"
+                        height="220"
+                        style="border:0;"
+                        loading="lazy">
+                </iframe>
+            </div>
+
+            <div class="field-container">
+                <span class="field-label">Joined Date:</span>
+                <span class="field-value">@Model.JoinedDate</span>
+            </div>
+
+            <button class="save-btn" id="saveBtn" style="display:none;" onclick="saveProfile()">Save All Changes</button>
+        </div>
+
+        <footer>ServiceGo — Connecting you to trusted professionals © 2025</footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Inline editing for textual input fields
+        function editField(field){
+            document.getElementById(field+'Display').style.display = 'none';
+            document.getElementById(field+'Input').style.display = 'inline-block';
+            document.getElementById('saveBtn').style.display = 'block';
+        }
+
+        // Dynamic profile image preview management
+        function editImage(){
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.onchange = e => {
+                const reader = new FileReader();
+                reader.onload = function(){
+                    document.getElementById('profileImg').src = reader.result;
+                    document.getElementById('saveBtn').style.display = 'block';
+                }
+                reader.readAsDataURL(e.target.files[0]);
+            };
+            fileInput.click();
+        }
+
+        // Safe profile saver (Bypasses components without inputs like live location)
+        function saveProfile(){
+            const fields = ['name', 'email', 'phone', 'address'];
+
+            fields.forEach(f => {
+                const input = document.getElementById(f+'Input');
+                const display = document.getElementById(f+'Display');
+
+                if(input && input.style.display !== 'none' && input.value.trim() !== ""){
+                    display.textContent = input.value;
+                }
+                if(display) display.style.display = 'inline';
+                if(input) input.style.display = 'none';
+            });
+
+            document.getElementById('saveBtn').style.display = 'none';
+            alert("✅ Profile updated successfully!");
+        }
+
+        // Page load hotay hi database wale coordinates map par load karne ke liye
+        window.onload = function() {
+            let dbLat = '@Model.Latitude';
+            let dbLng = '@Model.Longitude';
+
+            if (dbLat && dbLng && dbLat !== "" && dbLng !== "" && dbLat !== "0" && dbLng !== "0") {
+                let lat = parseFloat(dbLat);
+                let lng = parseFloat(dbLng);
+
+                document.getElementById("liveAddressDisplay").innerHTML =
+                    `<span class='text-success fw-bold'><i class='bi bi-check-circle-fill'></i> Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)}</span>`;
+
+                document.getElementById("customerMap").src =
+                    `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+            }
+        };
+
+        // Live geolocation tracking and automated map rendering
+        function fetchLiveLocation() {
+            if (navigator.geolocation) {
+                document.getElementById("liveAddressDisplay").innerHTML = "<span class='text-muted'><i class='bi bi-hourglass-split'></i> Fetching location...</span>";
+
+                navigator.geolocation.getCurrentPosition(function (position) {
+                    let lat = position.coords.latitude;
+                    let lng = position.coords.longitude;
+
+                    // Displays coordinates nicely on the dashboard UI
+                    document.getElementById("liveAddressDisplay").innerHTML =
+                        `<span class='text-success fw-bold'><i class='bi bi-check-circle-fill'></i> Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)}</span>`;
+
+                    // Updates standard embedded map view component safely
+                    document.getElementById("customerMap").src =
+                        `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+
+                    document.getElementById("saveBtn").style.display = "block";
+
+                }, function () {
+                    document.getElementById("liveAddressDisplay").innerHTML = "<span class='text-danger'>Location access denied</span>";
+                    alert("Location access denied. Please enable location permissions in your browser configuration.");
+                });
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+        }
+    </script>
+</body>
+</html>
